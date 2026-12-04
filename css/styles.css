@@ -3790,3 +3790,15 @@ main, section, footer {
 @media (max-width: 768px) {
   .prep-pray { padding: 1.25rem 1.25rem; }
 }
+
+/* --- A larger header on a computer screen ----------------------
+   The logo and the menu words were small against a full-width photo.
+   On a phone the header keeps its size: the menu is behind the button there. */
+@media (min-width: 769px) {
+  :root { --nav-height: 92px; }
+  .nav-logo-img { height: 86px; margin-top: 6px; }
+  .nav-links { gap: 8px; }
+  .nav-link { font-size: 1.0625rem; padding: 8px 14px; }
+  .nav-caret { width: 11px; height: 11px; margin-left: 3px; }
+  .nav-menu-link { font-size: 0.9375rem; padding: 11px 22px; }
+}
