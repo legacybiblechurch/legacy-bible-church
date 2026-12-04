@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=39">
+  <link rel="stylesheet" href="css/styles.css?v=40">
   <style>
     /* Sermon page extras */
     .subscribe-strip {
@@ -109,20 +109,30 @@
     </div>
   </nav>
   <div class="mobile-menu" id="mobileMenu">
-    <ul>
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li class="mobile-sub"><a href="leadership.html">Leadership</a></li>
-      <li><a href="sermons.html">Sermons</a></li>
-      <li class="mobile-sub"><a href="watch.html">Watch Live</a></li>
-      <li class="mobile-sub"><a href="prepare.html">Sunday Starts Saturday</a></li>
-      <li class="mobile-sub"><a href="https://open.spotify.com/show/033K5dfU6CrJm3UDrpqfog" target="_blank" rel="noopener">Podcast on Spotify</a></li>
-      <li><a href="resources.html">Resources</a></li>
-      <li class="mobile-sub"><a href="testimonies.html">Testimonies</a></li>
-      <li class="mobile-sub"><a href="hymnal.html">Song Book</a></li>
-      <li><a href="connect.html">Visit</a></li>
-      <li><a href="give.html">Give</a></li>
-    </ul>
+    <nav class="mm" aria-label="Menu">
+      <a class="mobile-menu-link mm-row" href="index.html">Home</a>
+      <div class="mm-group">
+        <div class="mm-label">About</div>
+        <a class="mobile-menu-link mm-row" href="about.html">Our Church</a>
+        <a class="mobile-menu-link mm-row" href="leadership.html">Leadership</a>
+      </div>
+      <div class="mm-group">
+        <div class="mm-label">Sermons</div>
+        <a class="mobile-menu-link mm-row" href="sermons.html">All Sermons</a>
+        <a class="mobile-menu-link mm-row" href="watch.html">Watch Live</a>
+        <a class="mobile-menu-link mm-row" href="prepare.html">Sunday Starts Saturday</a>
+        <a class="mm-row" href="https://open.spotify.com/show/033K5dfU6CrJm3UDrpqfog" target="_blank" rel="noopener">Podcast on Spotify <span class="mm-out" aria-hidden="true">&nearr;</span></a>
+      </div>
+      <div class="mm-group">
+        <div class="mm-label">Resources</div>
+        <a class="mobile-menu-link mm-row" href="testimonies.html">Testimonies</a>
+        <a class="mobile-menu-link mm-row" href="hymnal.html">Song Book</a>
+      </div>
+      <div class="mm-actions">
+        <a class="mobile-menu-link mobile-menu-cta mm-btn" href="connect.html">Visit</a>
+        <a class="mobile-menu-link mobile-menu-cta mm-btn mm-btn--give" href="give.html">Give</a>
+      </div>
+    </nav>
   </div>
 
   <!-- PAGE HEADER -->

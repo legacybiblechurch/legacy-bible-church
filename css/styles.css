@@ -523,8 +523,7 @@ blockquote {
 
 /* Mobile Menu: one dark surface from the top of the screen down. The bar
    sits on it, so bar and sheet read as one. Rows fade in one after another.
-   Sub pages sit under their parent, smaller and quieter. Give is the gold
-   pill at the end. */
+   The list inside it is styled under .mm below. */
 .mobile-menu {
   display: none;
   position: fixed;
@@ -532,7 +531,7 @@ blockquote {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: var(--bg-primary);
-  padding: calc(var(--nav-height) + 14px) 22px calc(44px + env(safe-area-inset-bottom));
+  padding: calc(var(--nav-height) + 6px) 22px 0;
   z-index: 999;
   opacity: 0;
   pointer-events: none;
@@ -549,59 +548,87 @@ body:has(.mobile-menu.open) .nav {
   -webkit-backdrop-filter: none;
   border-bottom-color: transparent;
 }
-.mobile-menu ul { list-style: none; margin: 0; padding: 0; }
-.mobile-menu li {
-  margin: 0;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
-}
-.mobile-menu.open li { opacity: 1; transform: none; }
-.mobile-menu.open li:nth-child(2)  { transition-delay: 0.03s; }
-.mobile-menu.open li:nth-child(3)  { transition-delay: 0.06s; }
-.mobile-menu.open li:nth-child(4)  { transition-delay: 0.09s; }
-.mobile-menu.open li:nth-child(5)  { transition-delay: 0.12s; }
-.mobile-menu.open li:nth-child(6)  { transition-delay: 0.15s; }
-.mobile-menu.open li:nth-child(7)  { transition-delay: 0.18s; }
-.mobile-menu.open li:nth-child(8)  { transition-delay: 0.21s; }
-.mobile-menu.open li:nth-child(9)  { transition-delay: 0.24s; }
-.mobile-menu.open li:nth-child(10) { transition-delay: 0.27s; }
-.mobile-menu.open li:nth-child(11) { transition-delay: 0.30s; }
-.mobile-menu.open li:nth-child(12) { transition-delay: 0.33s; }
-.mobile-menu li > a {
-  display: block;
-  padding: 14px 10px;
-  font-size: 1.4rem;
+/* The phone menu, as a short list anyone can read at a glance. Every row is a page. Pages that belong
+   together sit under one small gold heading, so a heading is never mistaken for a link. Visit and Give are
+   the two things people come to do, so they are buttons held at the bottom of the sheet. */
+.mm { display: flex; flex-direction: column; min-height: calc(100vh - var(--nav-height) - 6px); min-height: calc(100dvh - var(--nav-height) - 6px); }
+.mm > * { opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
+.mobile-menu.open .mm > * { opacity: 1; transform: none; }
+.mobile-menu.open .mm > :nth-child(2) { transition-delay: 0.04s; }
+.mobile-menu.open .mm > :nth-child(3) { transition-delay: 0.08s; }
+.mobile-menu.open .mm > :nth-child(4) { transition-delay: 0.12s; }
+.mobile-menu.open .mm > :nth-child(5) { transition-delay: 0.16s; }
+.mm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 9px 10px;
+  font-size: 1.125rem;
   font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
   color: var(--text-primary);
   text-decoration: none;
   border-radius: var(--radius);
 }
-.mobile-menu li > a:active { background: rgba(255,255,255,0.05); }
-.mobile-menu li:not(.mobile-sub) + li:not(.mobile-sub) > a { margin-top: 6px; }
-.mobile-menu li.mobile-sub > a {
-  padding: 8px 10px 8px 30px;
-  font-size: 1.05rem;
-  font-weight: 400;
-  color: var(--text-secondary);
+.mm-row:active { background: rgba(255,255,255,0.05); }
+.mm-row.active { color: #e2c46a; }
+.mm-group { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 16px; }
+.mm-label {
+  padding: 0 10px 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #C9A84C;
 }
-.mobile-menu li.mobile-sub + li:not(.mobile-sub) > a { margin-top: 18px; }
-.mobile-menu li:last-child > a {
-  margin-top: 34px;
-  padding: 16px;
-  text-align: center;
-  font-size: 1.1rem;
+.mm-out { color: var(--text-muted); font-size: 0.95em; margin-left: 10px; }
+.mm-actions {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 26px 0 calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg-primary) 76%, rgba(14,14,14,0));
+}
+.mm-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #0e0e0e;
-  background: linear-gradient(135deg, #e8cf7a, #C9A84C);
-  border-radius: 999px;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: #1c1c1c;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
 }
-.mobile-menu li:last-child > a:active { filter: brightness(1.06); }
+.mm-btn:active { background: #262626; }
+.mm-btn.active { border-color: rgba(201,168,76,0.6); color: #e2c46a; }
+/* Give carries the gold line that traces the cards */
+.mm-btn--give::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--trace-angle),
+    transparent 0deg, transparent 250deg,
+    rgba(201,168,76,0.35) 300deg, #f0d585 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: trace-spin 6s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .mobile-menu, .mobile-menu li { transition: none; }
+  .mobile-menu, .mm > * { transition: none; }
+  .mm-btn--give::after { animation: none; background: linear-gradient(118deg, transparent 30%, rgba(201,168,76,0.4) 60%, #f0d585 82%, rgba(201,168,76,0.45) 100%); }
 }
 
 /* Spacer to push content below fixed nav */
