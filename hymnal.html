@@ -55,11 +55,14 @@
       margin-bottom: 3rem;
       position: sticky;
       top: var(--nav-height);
-      background: var(--bg-primary);
+      background: transparent;
       padding: 1rem 0;
       z-index: 10;
       border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease;
     }
+    /* solid only once it is stuck under the menu, so it never cuts across the photo */
+    .az-nav.is-stuck { background: var(--bg-primary); }
     .az-nav a {
       display: inline-flex;
       align-items: center;
@@ -128,8 +131,12 @@
     /* Song Book header photo: lightly blurred so the title reads over it */
     .page-header--songbook::before {
       background-image: url('images/songbook-singing.jpg');
-      background-position: center 30%;
+      background-position: center 35%;
       filter: blur(4px) brightness(0.62);
+      /* reach past the sides so the blur has no dark rim, and fade out before the A to Z bar */
+      inset: -24px -24px -30%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0.12) 86%, transparent 100%);
+              mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgba(0,0,0,0.7) 55%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0.12) 86%, transparent 100%);
     }
   </style>
 </head>
@@ -269,5 +276,18 @@
   <script src="https://worship.legacybiblechurch.com/js/sung.js"></script>
   <script src="js/hymnal-list.js?v=3"></script>
   <script src="js/main.js?v=4"></script>
+  <script>
+    (function () {
+      var bar = document.querySelector('.az-nav');
+      if (!bar) return;
+      function check() {
+        var top = parseFloat(getComputedStyle(bar).top) || 0;
+        bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= top + 1);
+      }
+      addEventListener('scroll', check, { passive: true });
+      addEventListener('resize', check);
+      check();
+    })();
+  </script>
 </body>
 </html>
