@@ -125,6 +125,12 @@
       .hymnal-songs { columns: 1; }
       .az-nav a { width: 30px; height: 30px; font-size: 0.78rem; }
     }
+    /* Song Book header photo: lightly blurred so the title reads over it */
+    .page-header--songbook::before {
+      background-image: url('images/songbook-singing.jpg');
+      background-position: center 30%;
+      filter: blur(4px) brightness(0.62);
+    }
   </style>
 </head>
 <body>
@@ -196,7 +202,7 @@
   </div>
 
   <!-- PAGE HEADER -->
-  <section class="page-header">
+  <section class="page-header page-header--photo page-header--songbook">
     <div class="container">
       <h1 class="page-header__title">Song Book</h1>
     </div>
