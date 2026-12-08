@@ -3829,3 +3829,25 @@ main, section, footer {
   .nav-caret { width: 11px; height: 11px; margin-left: 3px; }
   .nav-menu-link { font-size: 0.9375rem; padding: 11px 22px; }
 }
+
+/* Planning Center contact form, embedded on the Visit page.
+   Tall enough that the Submit button shows without scrolling inside the form. */
+.pc-form {
+  max-width: 480px;
+  margin: 2rem auto 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.pc-form iframe {
+  display: block;
+  width: 100%;
+  height: 1240px;
+  border: 0;
+}
+.pc-form-phone { display: none; margin-top: 1.5rem; }
+@media (max-width: 600px) {
+  /* a phone cannot fit the form inside the page: a button opens the same form full screen */
+  .pc-form { display: none; }
+  .pc-form-phone { display: block; }
+}

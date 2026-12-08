@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=47">
 </head>
 <body>
 
@@ -130,94 +130,14 @@
         <div style="margin-top: 2rem;">
           <a data-e="connect-41" href="sms:+16617335757" class="btn btn-primary">Text (661) 733-5757</a>
         </div>
-        <p data-e="connect-11" class="visit-or">or send a message</p>
+        <p data-e="connect-11" class="visit-or">or share your info</p>
       </div>
-      <form class="contact-form" id="contactForm"
-            action="https://api.web3forms.com/submit"
-            method="POST">
-
-        <input type="hidden" name="access_key" value="2eddb72a-42ee-420f-a3c6-d23ad3e1e478">
-        <input type="hidden" name="subject" value="New message — Legacy Bible Church website">
-        <input type="hidden" name="from_name" value="Legacy Bible Church Website">
-        <input type="checkbox" name="botcheck" style="display:none">
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="contact-name">Name <span class="required">*</span></label>
-            <input type="text" id="contact-name" name="name" placeholder="Your name" required autocomplete="name">
-          </div>
-          <div class="form-group">
-            <label for="contact-email">Email <span class="required">*</span></label>
-            <input type="email" id="contact-email" name="email" placeholder="you@example.com" required autocomplete="email">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="contact-phone">Phone <span class="optional">(optional)</span></label>
-            <input type="tel" id="contact-phone" name="phone" autocomplete="tel">
-          </div>
-          <div class="form-group">
-            <label for="contact-source">How did you hear about us?</label>
-            <select id="contact-source" name="source">
-              <option value="" disabled selected>Choose one</option>
-              <option value="google">Google Search</option>
-              <option value="friend">Friend or Family</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="contact-message">Message</label>
-          <textarea id="contact-message" name="message" rows="5" placeholder="Your message"></textarea>
-        </div>
-        <div class="form-footer">
-          <button type="submit" class="btn btn-primary" id="contactSubmit">Send Message</button>
-          <p class="form-note">We&rsquo;ll reply by email.</p>
-        </div>
-        <div id="contactSuccess" style="display:none; margin-top:1.5rem; padding:16px 20px; background:rgba(100,200,100,0.08); border:1px solid rgba(100,200,100,0.2); border-radius:6px; color:#8ecf8e;">
-          Your message was sent.
-        </div>
-        <div id="contactError" style="display:none; margin-top:1.5rem; padding:16px 20px; background:rgba(200,80,80,0.08); border:1px solid rgba(200,80,80,0.2); border-radius:6px; color:#c88e8e;">
-          Something went wrong. Email us directly at <a href="mailto:info@legacybiblechurch.com" style="color:inherit;">info@legacybiblechurch.com</a>.
-        </div>
-      </form>
-
-      <script>
-        (function () {
-          var form = document.getElementById('contactForm');
-          if (!form) return;
-          form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var btn = document.getElementById('contactSubmit');
-            btn.disabled = true;
-            btn.textContent = 'Sending…';
-            fetch(form.action, {
-              method: 'POST',
-              body: new FormData(form),
-              headers: { 'Accept': 'application/json' }
-            }).then(function (r) {
-              if (r.ok) {
-                form.reset();
-                document.getElementById('contactSuccess').style.display = 'block';
-                document.getElementById('contactError').style.display = 'none';
-                btn.style.display = 'none';
-                setTimeout(function() {
-                  document.getElementById('contactSuccess').style.display = 'none';
-                  btn.style.display = '';
-                  btn.disabled = false;
-                  btn.textContent = 'Send Message';
-                }, 5000);
-              } else {
-                throw new Error('server');
-              }
-            }).catch(function () {
-              document.getElementById('contactError').style.display = 'block';
-              btn.disabled = false;
-              btn.textContent = 'Send Message';
-            });
-          });
-        })();
-      </script>
+      <div class="pc-form">
+        <iframe src="https://legacy-bible-church-548355.churchcenter.com/people/forms/1369804" title="Legacy contact info form" loading="lazy"></iframe>
+      </div>
+      <div class="pc-form-phone text-center">
+        <a href="https://legacy-bible-church-548355.churchcenter.com/people/forms/1369804" class="btn btn-primary" target="_blank" rel="noopener">Share Your Info</a>
+      </div>
     </div>
   </section>
 
