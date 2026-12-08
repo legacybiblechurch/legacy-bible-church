@@ -3770,7 +3770,16 @@ main, section, footer {
 .page-header--about::before   { background-image: url('../images/about-bible.webp'); }
 .page-header--sermons::before { background-image: url('../images/sermons-study.webp'); }
 .page-header--visit::before   { background-image: url('../images/communion.webp'); }
-.page-header--resources::before { background-image: url('../images/resources-bible.webp'); background-position: 30% 0%; filter: brightness(0.6); }
+.page-header--resources::before {
+  /* zoomed out: the photo box is its own 3:2 frame, every edge fades to black */
+  background-image: url('../images/resources-bible.webp');
+  inset: auto; top: -24px; left: 50%; transform: translateX(-50%);
+  width: min(100%, 1150px); aspect-ratio: 3 / 2; min-height: 150%;
+  background-size: cover; background-position: 20% 20%;
+  filter: blur(5px) brightness(0.55);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 42%, #000 40%, rgba(0,0,0,.7) 60%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.12) 90%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 42%, #000 40%, rgba(0,0,0,.7) 60%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.12) 90%, transparent 100%);
+}
 .page-header--give::before { background-image: url('../images/give-alabaster.webp'); }
 .page-header--prepare::before { background-image: url('../images/about-bible.webp'); }
 .page-header--photo .page-header__title {
