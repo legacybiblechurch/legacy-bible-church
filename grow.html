@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Growing in Godliness | Legacy Bible Church</title>
+<meta name="description" content="Growing in Godliness. A personal workbook in four steps from Pastor Todd.">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0e;--panel:#141414;--panel2:#1c1c1c;--plate:#1f1f1f;--line:#2a2a2a;--line2:#363636;--text:#efefef;--sub:#9a9a9a;--mute:#5a5a5a;--gold:#c9a84c;--goldhi:#f0d585}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--text)}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:18px}
+.back{background:none;border:0;color:var(--sub);font-size:15px;cursor:pointer;padding:8px 0}
+.back:hover{color:var(--text)}
+.logo{height:22px;opacity:.85}
+.label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sub);font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--gold);display:inline-block;margin-bottom:18px}
+h1{font-size:clamp(30px,7vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.12;margin-bottom:8px}
+h2{font-size:clamp(22px,5.4vw,30px);font-weight:600;letter-spacing:-.01em;line-height:1.25;margin-bottom:16px}
+h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);font-weight:600;margin:26px 0 10px}
+p{color:#cfcfcf;margin-bottom:14px;font-size:16px}
+.lead{color:var(--sub);font-size:16px;margin-bottom:28px}
+.small{font-size:13px;color:var(--sub)}
+/* step cards */
+.steps{display:grid;gap:12px;margin-top:10px}
+.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.card:hover{border-color:var(--line2);background:#171717;transform:translateY(-2px)}
+.card .n{font-size:12px;color:var(--sub);letter-spacing:.14em;font-weight:600}
+.card .t{font-size:22px;font-weight:600;margin:4px 0 2px;letter-spacing:.02em}
+.card .s{color:var(--sub);font-size:15px}
+.card .next{float:right;font-size:12px;color:var(--goldhi);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.bar{height:2px;background:var(--line);border-radius:2px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+/* fields */
+textarea,input[type=text],input[type=time],select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;outline:none;transition:border-color .2s}
+textarea{min-height:90px;resize:vertical}
+textarea.big{min-height:220px}
+textarea:focus,input:focus,select:focus{border-color:var(--line2);box-shadow:0 1px 0 var(--gold)}
+::placeholder{color:var(--mute)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.quote{background:var(--panel);border:1px solid var(--line);border-left:1px solid var(--gold);border-radius:12px;padding:20px 22px;margin:8px 0 22px;font-size:18px;line-height:1.6;color:var(--text)}
+.quote cite{display:block;font-style:normal;color:var(--sub);font-size:14px;margin-top:10px}
+/* buttons */
+.foot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 20px calc(18px + env(safe-area-inset-bottom))}
+.foot .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;background:var(--text);color:#0e0e0e;border:0;border-radius:12px;padding:16px 18px;font-size:16px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn:hover{opacity:.9}
+.btn.ghost{flex:0 0 auto;background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.sbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;color:var(--text)}
+.sbtn:hover{border-color:var(--line2)}
+.row{display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;color:#d6d6d6}
+.chip:hover{border-color:var(--line2)}
+.chip.on{border-color:var(--gold);color:var(--goldhi)}
+/* lists */
+.tick{display:flex;align-items:center;gap:14px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px;cursor:pointer;text-align:left;font-size:17px}
+.tick .box{width:22px;height:22px;border-radius:6px;border:1px solid var(--line2);flex:0 0 auto;display:grid;place-items:center;font-size:14px}
+.tick.on .box{border-color:var(--gold);color:var(--goldhi)}
+.tick .open{margin-left:auto;font-size:13px;color:var(--sub);text-decoration:none}
+.tick .open:hover{color:var(--text)}
+.pri{list-style:none;margin-top:16px}
+.pri li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.pri li span{flex:1}
+.pri li.struck span{text-decoration:line-through;color:var(--mute)}
+.pri li button{background:none;border:0;color:var(--sub);cursor:pointer;font-size:13px;padding:4px 6px}
+.pri li button:hover{color:var(--text)}
+/* schedule */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;scrollbar-width:none}
+.tabs button{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;color:var(--sub)}
+.tabs button.on{color:var(--text);border-color:var(--line2);box-shadow:inset 0 -1px 0 var(--gold)}
+.slot{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;margin-bottom:6px}
+.slot .tm{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.slot input{padding:9px 12px;font-size:15px}
+.slot .all{background:none;border:0;color:var(--mute);font-size:12px;cursor:pointer;padding:6px}
+.slot .all:hover{color:var(--text)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;min-width:78px}
+th{color:var(--sub);font-weight:600;background:var(--panel)}
+td.tm{color:var(--sub);white-space:nowrap;min-width:64px}
+tr:last-child td{border-bottom:0}
+th:last-child,td:last-child{border-right:0}
+/* partner */
+.area{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.area .nm{font-size:15px;font-weight:500;margin-bottom:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.three label{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.three input{padding:9px 10px;font-size:15px}
+@media(max-width:480px){.three{grid-template-columns:1fr}.three label{margin-top:4px}}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.day .dn{font-weight:600;margin-bottom:10px}
+.day.today{border-color:var(--line2);box-shadow:inset 0 1px 0 var(--gold)}
+.note{font-size:14px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.fade{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="foot" id="foot" hidden><div class="in" id="footIn"></div></div>
+
+<script>
+/* ============ storage ============ */
+var KEY = 'lbc-grow-v1';
+var D = {};
+try { D = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { D = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
+function getp(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, D); }
+function setp(path, v) {
+  var ks = path.split('.'), o = D;
+  for (var i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+  o[ks[ks.length - 1]] = v; save();
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+/* ============ dates and times ============ */
+var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+var DAYFULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function mondayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; }
+function niceDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+/* half hour slots 4:30 a to 10:00 p */
+var SLOTS = [];
+for (var m = 270; m <= 1320; m += 30) SLOTS.push(m);
+function tlabel(m) { var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? 'a' : 'p', hh = h % 12 || 12; return hh + ':' + String(mm).padStart(2, '0') + ' ' + ap; }
+function slotKey(m) { return String(m); }
+
+/* ============ Pastor Todd's samples ============ */
+var SAMPLE1 = { cols: DAYS, rows: [
+  ['6:00 a', 360, ['Worship', 'Worship', 'Worship', 'Worship', 'Worship', 'Worship', 'Worship']],
+  ['10:00 p', 1320, ['Bed', 'Bed', 'Bed', 'Bed', 'Bed', 'Bed', 'Bed']]
+] };
+var SAMPLE2 = { cols: DAYS, rows: [
+  ['4:30 a', 270, ['Worship', 'Worship', 'Worship', 'Worship', 'Worship', 'Worship, 4a', 'Worship']],
+  ['5:00a/6a', 300, ['', '', 'Discipleship', '', '', 'Discipleship', '']],
+  ['5:15 a', 315, ['', 'Exercise', '', 'Exercise', '', 'Exercise', '']],
+  ['5:40 a', 340, ['Shower', 'Shower', 'Shower', 'Shower', 'Shower', 'Shower', 'Shower']],
+  ['6:00 a', 360, ['', 'Discipleship', 'Worship', 'Discipleship', 'Discipleship', 'Discipleship', '']],
+  ['7:00 a', 420, ['', 'Family Worship', 'Work', 'Family Worship', 'Family Worship', 'Family Worship', '(1st Sat) Family Work Day']],
+  ['8:00 a', 480, ['', '', '', '', '', '', '']],
+  ['8:30 a', 510, ['Depart', 'Depart', '', 'Depart', 'Depart', 'Depart', '']],
+  ['9:45 a', 585, ['Church', 'Work', '', 'Work', 'Work', 'Work', '']],
+  ['12:00 p', 720, ['Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch', 'Lunch', '']],
+  ['2:15 p', 855, ['', '', '', '', '', '', '']],
+  ['5:00 p', 1020, ['Discipleship', '', '', '', '', '', '']],
+  ['6:00 p', 1080, ['', 'Dinner', 'Dinner', 'Discipleship', 'Dinner', 'Dinner', '']]
+] };
+var SUGGEST = ['daily worship (Bible reading, memorization, meditation, prayer, singing)', 'Bible study', 'sleep', 'meals', 'shower', 'family', 'group discipleship', 'diet', 'exercise', 'work', 'budget', 'personal discipleship'];
+var PRAYER = [
+  ['Everyday', 'you, your family, those you\u2019re discipling, your church members\u2019 holiness, humility, & wisdom, our worship service, & our gathering location, missions'],
+  ['Sun', 'our worship service'],
+  ['Mon', 'your church members\u2019 families, our children, our future ministries'],
+  ['Tue', 'missionaries'],
+  ['Wed', 'your extended family'],
+  ['Thu', 'your neighbors & co-workers'],
+  ['Fri', 'our government leaders'],
+  ['Sat', 'church building development']
+];
+var AREA_A = [['a0', 'Receiving the Proclamation of God\u2019s Word']];
+var AREA_B = [['b0', 'Leadership (husbands/fathers)'], ['b1', 'Home Management (wives/mothers)'], ['b2', 'Honoring Parents (everyone)']];
+var AREA_C = ['Using Your Spiritual Gifts in Serving your Church', 'Personal Discipleship', 'Being Discipled', 'Imitating Godly Living', 'Regular Meetings', 'Seeking Counsel', 'Confessing Sin', 'Discipling Others', 'Training with Faithfulness', 'Leading with Grace', 'Correcting with Love', 'Finances', 'Work', 'Bible Study', 'Reading (edifying books, articles, blogs, etc)', 'Fasting', 'Killing Specific Sins', 'Ministry to Unbelievers'].map(function (t, i) { return ['c' + i, t]; });
+var AREA_E = [['e0', 'Bible Reading'], ['e1', 'Prayer'], ['e2', 'Scripture Memory'], ['e3', 'Scripture Meditation'], ['e4', 'Singing']];
+
+/* ============ shared pieces ============ */
+function verse(text, cite) { return '<div class="quote">\u201c' + text + '\u201d' + (cite ? '<cite>' + cite + '</cite>' : '') + '</div>'; }
+function partnerName(i) { var n = getp('partners.' + i); return n && n.trim() ? n.trim() : 'Partner ' + (i + 1); }
+function areaRows(list) {
+  return list.map(function (a) {
+    return '<div class="area"><div class="nm">' + esc(a[1]) + '</div><div class="three">' +
+      [0, 1, 2].map(function (i) {
+        var lab = i < 2 ? partnerName(i) : 'Me';
+        return '<div><label>' + esc(lab) + '</label><input type="text" data-k="part.' + a[0] + '.' + i + '" placeholder="' + esc(lab) + '"></div>';
+      }).join('') + '</div></div>';
+  }).join('');
+}
+function bgLink(ref) { return 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(ref) + '&version=LSB'; }
+
+/* ============ schedule ============ */
+var view = { week: 'A', day: new Date().getDay(), chip: null, sample: null, logWeek: null };
+function sched(w) { if (!D.sched) D.sched = {}; if (!D.sched[w]) D.sched[w] = {}; return D.sched[w]; }
+function cell(w, d, m) { return (sched(w)[d] || {})[slotKey(m)] || ''; }
+function setCell(w, d, m, v) { var s = sched(w); if (!s[d]) s[d] = {}; if (v) s[d][slotKey(m)] = v; else delete s[d][slotKey(m)]; save(); }
+function hasSchedule() { var s = (D.sched || {}).A || {}; return Object.keys(s).some(function (d) { return Object.keys(s[d] || {}).length; }); }
+function copySample(S) {
+  if (hasSchedule() && !confirm('This replaces what is in Week ' + view.week + '. Go ahead?')) return false;
+  D.sched = D.sched || {}; D.sched[view.week] = {};
+  S.rows.forEach(function (r) {
+    var m = Math.max(270, Math.floor(r[1] / 30) * 30);
+    r[2].forEach(function (v, d) {
+      if (!v) return;
+      var cur = cell(view.week, d, m);
+      setCell(view.week, d, m, cur && cur !== v ? cur + ' + ' + v : v);
+    });
+  });
+  save(); return true;
+}
+function sampleTable(S) {
+  return '<div class="tblwrap"><table><tr><th></th>' + S.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' +
+    S.rows.map(function (r) { return '<tr><td class="tm">' + r[0] + '</td>' + r[2].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
+function weekTable(w) {
+  var used = SLOTS.filter(function (m) { for (var d = 0; d < 7; d++) if (cell(w, d, m)) return true; return false; });
+  if (!used.length) return '<p class="small">Nothing in this week yet.</p>';
+  return '<div class="tblwrap"><table><tr><th></th>' + DAYS.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' +
+    used.map(function (m) { return '<tr><td class="tm">' + tlabel(m) + '</td>' + DAYS.map(function (_, d) { return '<td>' + esc(cell(w, d, m)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
+function icsStamp(date, m) { return ymd(date).replace(/-/g, '') + 'T' + String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0') + '00'; }
+function icsEsc(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function downloadIcs() {
+  var weeks = D.schedB ? ['A', 'B'] : ['A'];
+  var base = new Date(); base = new Date(base.getFullYear(), base.getMonth(), base.getDate() - base.getDay()); /* this Sunday gone */
+  var now = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Legacy Bible Church//Growing in Godliness//EN', 'CALSCALE:GREGORIAN'];
+  var n = 0;
+  weeks.forEach(function (w, wi) {
+    for (var d = 0; d < 7; d++) {
+      var i = 0;
+      while (i < SLOTS.length) {
+        var v = cell(w, d, SLOTS[i]);
+        if (!v) { i++; continue; }
+        var j = i; while (j + 1 < SLOTS.length && cell(w, d, SLOTS[j + 1]) === v) j++;
+        var day = new Date(base); day.setDate(base.getDate() + d + wi * 7);
+        out.push('BEGIN:VEVENT', 'UID:grow-' + w + d + SLOTS[i] + '-' + Date.now() + '-' + (n++) + '@legacybiblechurch', 'DTSTAMP:' + now,
+          'DTSTART:' + icsStamp(day, SLOTS[i]), 'DTEND:' + icsStamp(day, SLOTS[j] + 30),
+          'RRULE:FREQ=WEEKLY;INTERVAL=' + weeks.length, 'SUMMARY:' + icsEsc(v), 'END:VEVENT');
+        i = j + 1;
+      }
+    }
+  });
+  out.push('END:VCALENDAR');
+  if (!n) { alert('Your schedule is empty. Fill in a few times first.'); return; }
+  var blob = new Blob([out.join('\r\n')], { type: 'text/calendar' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'My Schedule.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ============ the four steps ============ */
+var STEPS = [
+  { n: 1, name: 'PRIORITIZE', sub: 'Determine and Develop Your Priorities', screens: [
+    { label: 'Purpose', html: function () {
+      return '<h2>Purpose (why determine and develop your priorities)</h2>' +
+        '<p>\u201cDetermining\u201d your priorities means clarifying what\u2019s important to you. This means assessing your heart and life based on how you currently spend your time.</p>' +
+        '<p>\u201cDeveloping\u201d your priorities involves self-correction, disciplining yourself for godliness. This will mean adjusting your priorities as you better understand God\u2019s Word and His priorities for you.</p>';
+    }, btn: 'Begin \u2192' },
+    { label: 'Write', html: function () {
+      var thisWk = ymd(mondayOf(new Date()));
+      var wk = view.logWeek || thisWk;
+      var weeks = Object.keys(D.log || {}).filter(function (k) { return k !== thisWk; }).sort().reverse();
+      var sel = '<div class="field"><label>Week of</label><select id="logWeek"><option value="' + thisWk + '">' + niceDate(thisWk) + ' (this week)</option>' +
+        weeks.map(function (k) { return '<option value="' + k + '"' + (k === wk ? ' selected' : '') + '>' + niceDate(k) + '</option>'; }).join('') + '</select></div>';
+      return '<h2>This week record your general activities and the time spent on each. Repeat weekly.</h2>' + sel +
+        DAYFULL.slice(1).map(function (d, i) { return '<div class="field"><label>' + d + '</label><textarea data-k="log.' + wk + '.' + DAYS[i + 1] + '" placeholder="What you did and how long"></textarea></div>'; }).join('') +
+        '<p class="small">A new week starts on its own every Monday. Past weeks stay in the list above.</p>';
+    }, after: function () { var s = $('#logWeek'); if (s) s.onchange = function () { view.logWeek = s.value; render(); }; } },
+    { label: 'Pray', html: function () {
+      return '<h2>Ask the Lord to help you assess your priorities and embrace His. Think His thoughts after Him.</h2>' +
+        verse('Delight yourself in the Lord, and he will give you the desires of your heart.', 'Psalm 37:4');
+    }, btn: 'I prayed. Continue \u2192' },
+    { label: 'Read', html: function () {
+      var r = D.read || {};
+      return '<h2>As you pray, read James 1, Psalm 90 &amp; Ephesians 5:15-16</h2>' +
+        verse('So then, be careful how you walk, not as unwise people but as wise, making the most of your time, because the days are evil.', 'Ephesians 5:15-16') +
+        ['James 1', 'Psalm 90', 'Ephesians 5:15-16'].map(function (p) {
+          return '<div class="tick' + (r[p] ? ' on' : '') + '" data-read="' + p + '" role="button" tabindex="0"><span class="box">' + (r[p] ? '\u2713' : '') + '</span>' + p +
+            '<a class="open" href="' + bgLink(p) + '" target="_blank" rel="noopener">Open \u2197</a></div>';
+        }).join('');
+    }, after: function () {
+      $$('[data-read]').forEach(function (el) {
+        el.onclick = function (e) { if (e.target.closest('a')) return; var p = el.getAttribute('data-read'); D.read = D.read || {}; D.read[p] = !D.read[p]; save(); render(); };
+      });
+    } },
+    { label: 'Think', html: function () {
+      return '<h2>How should these passages inform you and help you develop your priorities?</h2><textarea class="big" data-k="think" placeholder="Write your thoughts"></textarea>';
+    } },
+    { label: 'Write', html: function () {
+      var list = D.pri || [];
+      return '<h2>Without putting them in any kind of order, list what you believe your priorities should be.</h2>' +
+        '<div class="row"><input type="text" id="priIn" placeholder="Add a priority"><button class="sbtn" id="priAdd">Add</button></div>' +
+        '<p class="small" style="margin-top:14px">Suggestions. Tap one to add it.</p><div class="chips">' +
+        SUGGEST.map(function (s, i) { var on = list.some(function (x) { return x.t === s; }); return '<button class="chip' + (on ? ' on' : '') + '" data-sug="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
+        '<p class="note">Include actions that are a waste of time by writing them down and drawing a line through them.</p>' +
+        '<ul class="pri">' + list.map(function (x, i) {
+          return '<li class="' + (x.s ? 'struck' : '') + '"><span>' + esc(x.t) + '</span><button data-strike="' + i + '">' + (x.s ? 'Unstrike' : 'Strike') + '</button><button data-del="' + i + '" aria-label="Remove">\u2715</button></li>';
+        }).join('') + '</ul>';
+    }, after: function () {
+      function add(t) { t = (t || '').trim(); if (!t) return; D.pri = D.pri || []; if (!D.pri.some(function (x) { return x.t === t; })) D.pri.push({ t: t, s: false }); save(); render(); setTimeout(function () { var i = $('#priIn'); if (i) i.focus(); }, 0); }
+      $('#priAdd').onclick = function () { add($('#priIn').value); };
+      $('#priIn').onkeydown = function (e) { if (e.key === 'Enter') add(this.value); };
+      $$('[data-sug]').forEach(function (b) { b.onclick = function () { add(SUGGEST[+b.getAttribute('data-sug')]); }; });
+      $$('[data-strike]').forEach(function (b) { b.onclick = function () { var x = D.pri[+b.getAttribute('data-strike')]; x.s = !x.s; save(); render(); }; });
+      $$('[data-del]').forEach(function (b) { b.onclick = function () { D.pri.splice(+b.getAttribute('data-del'), 1); save(); render(); }; });
+    }, btn: 'Finish Step 1 \u2192' }
+  ] },
+
+  { n: 2, name: 'PERSONALIZE', sub: 'Create Your Personal Schedule', screens: [
+    { label: 'Your schedule', html: function () {
+      return '<h2>Now, plug your priorities into a schedule in an effort to make the best use of your time.</h2>' +
+        '<p>Make it as simple or complex as you like \u2013 whatever works best for you. The simplest schedule might only include the time you go to bed and the time you get out of bed; a more detailed schedule may include everything on your priority list with various subcategories.</p>' +
+        '<p>The purpose is to foster closeness with the Lord, resulting in godly relationships. So be realistic about the amount of time necessary to complete each task in light of the amount of time you actually have.</p>' +
+        '<p>Remember that this schedule should be designed to serve you in your spiritual training. Jesus is your Master, the schedule is your servant; you are the schedule\u2019s master. Use it to help you serve Him. Stick to the schedule where reasonable and plan to adjust it when necessary.</p>' +
+        '<p>The more you use it, the more it will change and be more helpful.</p>';
+    }, btn: 'Begin \u2192' },
+    { label: 'Samples', html: function () {
+      var s = view.sample;
+      var body = '<h2>Start from a sample or a blank week</h2>' +
+        '<div class="row" style="flex-wrap:wrap"><button class="sbtn' + (s === 1 ? ' on' : '') + '" data-sample="1">Sample Schedule 1</button><button class="sbtn" data-sample="2">Sample Schedule 2</button></div>';
+      if (s) {
+        body += '<h3>Sample Schedule ' + s + '</h3>' + sampleTable(s === 1 ? SAMPLE1 : SAMPLE2) +
+          (s === 2 ? '<p class="small">In Sample Schedule 2, many of the cells have suggestions. Replace them with your own priorities.</p>' : '') +
+          '<button class="sbtn" id="useSample">Start from this sample</button>';
+      }
+      return body + '<p class="note">Or skip this and fill in a blank week on the next screen.</p>';
+    }, after: function () {
+      $$('[data-sample]').forEach(function (b) { b.onclick = function () { view.sample = +b.getAttribute('data-sample'); render(); }; });
+      var u = $('#useSample'); if (u) u.onclick = function () { view.week = 'A'; if (copySample(view.sample === 1 ? SAMPLE1 : SAMPLE2)) go(2, 2); };
+    } },
+    { label: 'Build', html: function () {
+      var w = view.week, d = view.day;
+      var chips = (D.pri || []).filter(function (x) { return !x.s; });
+      return '<h2>Fill in your week</h2>' +
+        '<div class="tabs"><button data-week="A" class="' + (w === 'A' ? 'on' : '') + '">Week A</button>' +
+        (D.schedB ? '<button data-week="B" class="' + (w === 'B' ? 'on' : '') + '">Week B</button>' : '') +
+        '<button id="toggleB">' + (D.schedB ? 'Turn off Week B' : 'My weeks alternate') + '</button></div>' +
+        (D.schedB ? '<p class="small">If your weekly schedule alternates, you could easily create two different schedules and alternate between the two.</p>' : '') +
+        (chips.length ? '<p class="small" style="margin-top:6px">Your priorities. Tap one then tap a time to place it.</p><div class="chips">' +
+          chips.map(function (x, i) { return '<button class="chip' + (view.chip === x.t ? ' on' : '') + '" data-chip="' + i + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="tabs" style="margin-top:14px">' + DAYS.map(function (n, i) { return '<button data-day="' + i + '" class="' + (i === d ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
+        SLOTS.map(function (m) {
+          return '<div class="slot"><span class="tm">' + tlabel(m) + '</span><input type="text" data-slot="' + m + '" value="' + esc(cell(w, d, m)) + '"><button class="all" data-all="' + m + '" title="Copy to every day">Every day</button></div>';
+        }).join('') +
+        '<h3>Your whole week</h3>' + weekTable(w);
+    }, after: function () {
+      var w = view.week, d = view.day;
+      $$('[data-week]').forEach(function (b) { b.onclick = function () { view.week = b.getAttribute('data-week'); render(); }; });
+      $('#toggleB').onclick = function () { D.schedB = !D.schedB; if (!D.schedB) view.week = 'A'; save(); render(); };
+      $$('[data-day]').forEach(function (b) { b.onclick = function () { view.day = +b.getAttribute('data-day'); render(); }; });
+      var chips = (D.pri || []).filter(function (x) { return !x.s; });
+      $$('[data-chip]').forEach(function (b) { b.onclick = function () { var t = chips[+b.getAttribute('data-chip')].t; view.chip = view.chip === t ? null : t; render(); }; });
+      $$('[data-slot]').forEach(function (inp) {
+        var m = +inp.getAttribute('data-slot');
+        inp.oninput = function () { setCell(w, d, m, inp.value.trim()); };
+        inp.onfocus = function () { if (view.chip) { inp.value = view.chip; setCell(w, d, m, view.chip); inp.blur(); render(); } };
+      });
+      $$('[data-all]').forEach(function (b) { b.onclick = function () { var m = +b.getAttribute('data-all'), v = cell(w, d, m); for (var i = 0; i < 7; i++) setCell(w, i, m, v); render(); }; });
+    } },
+    { label: 'Calendar', html: function () {
+      return '<h2>Put your schedule on your phone</h2>' +
+        '<p>This makes a calendar file with your schedule repeating every week' + (D.schedB ? ' with Week A and Week B taking turns' : '') + '. Open it and your phone adds it to your calendar.</p>' +
+        '<button class="sbtn" id="ics">Add to my phone calendar</button>' +
+        '<p class="note">If you change your schedule later, delete the old events and add it again.</p>';
+    }, after: function () { $('#ics').onclick = downloadIcs; }, btn: 'Finish Step 2 \u2192' }
+  ] },
+
+  { n: 3, name: 'PARTNER', sub: 'Examine Your Enjoyment of the Lord', screens: [
+    { label: 'Partners', html: function () {
+      return '<h2>For A-D, in the first and second blanks, seek the assessment of two mature believers in your local church who\u2019ve proven to be honest, loving, and faithful, and who\u2019ve had a valid opportunity to observe your life. Fill in the third blank yourself. Try hard to be realistic.</h2>' +
+        '<p>For E, explain how you\u2019re glorifying God and enjoying Him in each area. Be realistic.</p>' +
+        '<h3>Who are your two partners?</h3>' +
+        '<div class="field"><label>Partner 1</label><input type="text" data-k="partners.0" placeholder="Name"></div>' +
+        '<div class="field"><label>Partner 2</label><input type="text" data-k="partners.1" placeholder="Name"></div>' +
+        '<p class="small">Hand them your phone when you meet. Their answers stay on this device.</p>';
+    } },
+    { label: 'A', html: function () { return '<h2>Receiving the Proclamation of God\u2019s Word</h2>' + areaRows(AREA_A); } },
+    { label: 'B', html: function () { return '<h2>Family Involvement</h2><p class="small">Leave empty any that do not apply to you.</p>' + areaRows(AREA_B); } },
+    { label: 'C and D', html: function () {
+      var others = [0, 1].map(function (i) {
+        return '<div class="area"><div class="nm">Other Area</div><input type="text" data-k="otherName.' + i + '" placeholder="Name the area" style="margin-bottom:10px"><div class="three">' +
+          [0, 1, 2].map(function (j) { var lab = j < 2 ? partnerName(j) : 'Me'; return '<div><label>' + esc(lab) + '</label><input type="text" data-k="part.o' + i + '.' + j + '" placeholder="' + esc(lab) + '"></div>'; }).join('') + '</div></div>';
+      }).join('');
+      return '<h2>Other Spiritual Disciplines</h2>' + areaRows(AREA_C) + others;
+    } },
+    { label: 'E', html: function () {
+      return '<h2>Personal Worship</h2><p>Explain how you\u2019re glorifying God and enjoying Him in each area. Be realistic.</p>' +
+        AREA_E.map(function (a) { return '<div class="field"><label>' + a[1] + '</label><textarea data-k="pw.' + a[0] + '"></textarea></div>'; }).join('');
+    }, btn: 'Finish Step 3 \u2192' }
+  ] },
+
+  { n: 4, name: 'PRAISE', sub: 'Develop Your Personal Worship Time', screens: [
+    { label: 'Time', html: function () {
+      return '<h2>Establish a reasonable start and finish time and plug it into your \u201cpersonal schedule.\u201d</h2>' +
+        '<div class="row"><div class="field" style="flex:1"><label>Start</label><input type="time" data-k="ws.start"></div><div class="field" style="flex:1"><label>Finish</label><input type="time" data-k="ws.end"></div></div>' +
+        '<button class="sbtn" id="addWs">Add to my schedule</button><p class="small" id="wsMsg" style="margin-top:10px"></p>';
+    }, after: function () {
+      $('#addWs').onclick = function () {
+        var ws = D.ws || {}, msg = $('#wsMsg');
+        if (!ws.start || !ws.end) { msg.textContent = 'Pick a start and a finish first.'; return; }
+        var a = ws.start.split(':'), b = ws.end.split(':'), s = +a[0] * 60 + +a[1], e = +b[0] * 60 + +b[1];
+        if (e <= s) { msg.textContent = 'The finish needs to be after the start.'; return; }
+        var placed = 0;
+        SLOTS.forEach(function (m) { if (m + 30 > s && m < e) { for (var d = 0; d < 7; d++) setCell('A', d, m, 'Personal Worship'); placed++; } });
+        msg.textContent = placed ? 'Added to Week A every day. You can change it in Step 2.' : 'That time is outside the schedule (4:30 a to 10:00 p).';
+      };
+    } },
+    { label: 'Reading', html: function () {
+      return '<h2>Choose a Bible reading plan.</h2><input type="text" data-k="readingPlan" placeholder="The plan you chose or a link to it">';
+    } },
+    { label: 'Memory', html: function () {
+      return '<h2>Include a few minutes of Scripture memory using our weekly memory passage.</h2>' +
+        '<div class="field"><label>This week\u2019s passage</label><textarea data-k="memory" placeholder="Write the passage here as you learn it"></textarea></div>';
+    } },
+    { label: 'Prayer', html: function () {
+      var today = DAYS[new Date().getDay()];
+      var order = PRAYER.slice().sort(function (x, y) { return (y[0] === today) - (x[0] === today); });
+      var idx = {}; PRAYER.forEach(function (r, i) { idx[r[0]] = i; });
+      if (!D.prayer) { D.prayer = {}; PRAYER.forEach(function (r) { D.prayer[r[0]] = { p: r[1], r: '', n: '' }; }); save(); }
+      return '<h2>Create a plan for your prayer.</h2><p>See my suggestions, but fill this in with your own entries.</p>' +
+        order.map(function (r) {
+          var name = r[0] === 'Everyday' ? 'Everyday' : DAYFULL[DAYS.indexOf(r[0])];
+          return '<div class="day' + (r[0] === today ? ' today' : '') + '"><div class="dn">' + name + (r[0] === today ? ' \u00b7 today' : '') + '</div>' +
+            '<div class="field"><label>Persons/events</label><textarea data-k="prayer.' + r[0] + '.p"></textarea></div>' +
+            '<div class="field"><label>Requests</label><textarea data-k="prayer.' + r[0] + '.r"></textarea></div>' +
+            '<div class="field"><label>Notes</label><textarea data-k="prayer.' + r[0] + '.n"></textarea></div></div>';
+        }).join('');
+    } },
+    { label: 'Singing', html: function () {
+      return '<h2>Choose a plan for singing one song to the Lord every day.</h2>' +
+        verse('I typically use one of the songs we will be singing together at church the coming Sunday.', 'Pastor Todd') +
+        '<p><a class="sbtn" style="display:inline-block;text-decoration:none" href="prepare.html" target="_blank" rel="noopener">See this Sunday\u2019s songs \u2197</a></p>' +
+        '<div class="field" style="margin-top:18px"><label>My plan</label><input type="text" data-k="songPlan" placeholder="How you will pick a song each day"></div>';
+    } },
+    { label: 'Adjust', html: function () {
+      return '<h2>Plan to adjust your \u201cpersonal worship time\u201d on a regular basis as needed.</h2><p class="small">Everything you wrote is saved on this device. Come back any time.</p>';
+    }, btn: 'Back to the four steps' }
+  ] }
+];
+
+/* ============ progress ============ */
+function doneKey(s, i) { return s + '.' + i; }
+function stepProgress(s) { var n = STEPS[s - 1].screens.length, c = 0; for (var i = 0; i < n; i++) if ((D.done || {})[doneKey(s, i)]) c++; return c / n; }
+function currentStep() { for (var s = 1; s <= 4; s++) if (stepProgress(s) < 1) return s; return 0; }
+function firstOpen(s) { var n = STEPS[s - 1].screens.length; for (var i = 0; i < n; i++) if (!(D.done || {})[doneKey(s, i)]) return i; return 0; }
+
+/* ============ router ============ */
+function go(s, i) { location.hash = s ? '#' + s + '-' + i : '#'; }
+function parse() { var m = /^#(\d)-(\d+)$/.exec(location.hash); return m ? [+m[1], +m[2]] : [0, 0]; }
+function bind(root) {
+  $$('[data-k]', root).forEach(function (el) {
+    var k = el.getAttribute('data-k'), v = getp(k);
+    el.value = v == null ? '' : v;
+    el.addEventListener('input', function () { setp(k, el.value); });
+  });
+}
+function render() {
+  var app = $('#app'), foot = $('#foot'), fin = $('#footIn');
+  var r = parse(), s = r[0], i = r[1];
+  if (!s || !STEPS[s - 1] || !STEPS[s - 1].screens[i]) {
+    var cur = currentStep();
+    app.innerHTML = '<div class="fade"><div class="top"><span></span><img class="logo" src="images/logo-dark.png" alt="Legacy Bible Church" onerror="this.remove()"></div>' +
+      '<div class="label">Pastor Todd</div><h1>Growing in Godliness</h1>' +
+      '<p class="lead">A personal workbook in four steps. Come back to it every week.</p><div class="steps">' +
+      STEPS.map(function (st) {
+        var p = stepProgress(st.n);
+        return '<button class="card" data-step="' + st.n + '">' + (st.n === cur ? '<span class="next">Up next</span>' : '') +
+          '<div class="n">STEP ' + st.n + '</div><div class="t">' + st.name + '</div><div class="s">' + st.sub + '</div>' +
+          '<div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></button>';
+      }).join('') + '</div><p class="note">What you write stays on this phone or computer. Nobody else sees it.</p></div>';
+    foot.hidden = true;
+    $$('[data-step]', app).forEach(function (b) { b.onclick = function () { var n = +b.getAttribute('data-step'); go(n, firstOpen(n)); }; });
+    document.title = 'Growing in Godliness | Legacy Bible Church';
+    return;
+  }
+  var st = STEPS[s - 1], sc = st.screens[i];
+  app.innerHTML = '<div class="fade"><div class="top"><button class="back" id="back">\u2190 ' + (i ? 'Back' : 'All steps') + '</button><span class="small">' + (i + 1) + ' of ' + st.screens.length + '</span></div>' +
+    '<div class="label">Step ' + s + ' \u00b7 ' + st.name + (i ? ' \u00b7 ' + sc.label.toUpperCase() : '') + '</div>' +
+    (i === 0 ? '<p class="small" style="margin:-6px 0 14px">' + st.sub + '</p>' : '') + sc.html() + '</div>';
+  bind(app);
+  if (sc.after) sc.after();
+  $('#back').onclick = function () { i ? go(s, i - 1) : go(0); };
+  var last = i === st.screens.length - 1;
+  fin.innerHTML = '<button class="btn" id="next">' + (sc.btn || 'Save and continue \u2192') + '</button>';
+  foot.hidden = false;
+  $('#next').onclick = function () {
+    D.done = D.done || {}; D.done[doneKey(s, i)] = true; save();
+    if (!last) go(s, i + 1); else go(0);
+  };
+}
+window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
