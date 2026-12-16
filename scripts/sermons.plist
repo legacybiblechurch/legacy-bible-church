@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Publishes new sermon audio from the shared Drive every 30 minutes (scripts/publish_sermons.py).
+     Install: cp scripts/sermons.plist ~/Library/LaunchAgents/com.legacybiblechurch.sermons.plist
+              launchctl load ~/Library/LaunchAgents/com.legacybiblechurch.sermons.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.legacybiblechurch.sermons</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/quaidbarnett/.lbc/sermons-venv/bin/python</string>
+    <string>-W</string><string>ignore</string>
+    <string>/Users/quaidbarnett/Claude/Projects/Legacy Bible Church/church-website/scripts/publish_sermons.py</string>
+  </array>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>RunAtLoad</key><true/>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/Users/quaidbarnett/Library/Logs/lbc-sermons.log</string>
+  <key>StandardErrorPath</key><string>/Users/quaidbarnett/Library/Logs/lbc-sermons.log</string>
+</dict>
+</plist>
