@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Puts each Sunday's sermon on the sermons page, the podcast feed and the church app, with no one doing anything.
 
-Marco cuts the sermon out of the Sunday recording and drops the audio into the shared Drive folder
-"Legacy Media Team/Sermon Recordings" with "Sermon" and "AUDIO" in the name, for example
-"12:06:26 Sermon AUDIO only.m4a". This script (run on the Mac by launchd, scripts/sermons.plist) finds a new one,
+Recordings are edited first. When a sermon's audio is finished, the person who edited it moves it into the shared
+Drive folder "Legacy Media Team/Sermon Recordings/Ready to post". Moving it there is the only way anything is posted:
+the raw recordings and work in progress in "Sermon Recordings" itself are never touched. This script (run on the Mac by launchd, scripts/sermons.plist) finds a new one,
 reads that Sunday's sermon title and passage from the Worship Studio (the worship repo's js/worship-service.js
 history), uploads it to the church's archive.org sermon collection and adds it to feed.xml and sermons.html,
 newest first, in the one list from 2011 to today. The app reads feed.xml.
@@ -11,6 +11,7 @@ newest first, in the one list from 2011 to today. The app reads feed.xml.
 Run by hand:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --dry-run
 Log:          ~/Library/Logs/lbc-sermons.log
 Done list:    ~/.lbc/sermons-published.json (delete a line to publish that file again)
+After posting the file moves to "Sermon Recordings/Posted".
 """
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ HOME = Path.home()
 BASE = HOME / "Claude/Projects/Legacy Bible Church"
 SITE = BASE / "church-website"
 WORSHIP = BASE / "worship"
-FOLDER = HOME / "Library/CloudStorage/GoogleDrive-legacybiblechurchadmin@gmail.com/My Drive/Legacy Media Team/Sermon Recordings"
+FOLDER = HOME / "Library/CloudStorage/GoogleDrive-legacybiblechurchadmin@gmail.com/My Drive/Legacy Media Team/Sermon Recordings/Ready to post"
+POSTED = FOLDER.parent / "Posted"
 STATE = HOME / ".lbc/sermons-published.json"
 IA = HOME / ".lbc/sermons-venv/bin/ia"
 ITEM = "legacy-bible-church-sermons-todd-barnett"
@@ -68,6 +70,24 @@ def sunday_of(name: str) -> dt.date | None:
     return day if day.weekday() == 6 else None
 
 
+def last_sunday(p: Path) -> dt.date | None:
+    """No date in the name: the Sunday on or before the day the file was made (edits are done in the days after)."""
+    try:
+        st = p.stat()
+        made = dt.date.fromtimestamp(getattr(st, "st_birthtime", st.st_mtime))
+    except OSError:
+        return None
+    return made - dt.timedelta(days=(made.weekday() + 1) % 7)
+
+
+def settled(p: Path) -> bool:
+    """A file still being copied in changes size; wait until it has sat still for 10 minutes."""
+    try:
+        return time.time() - p.stat().st_mtime > 600
+    except OSError:
+        return False
+
+
 def candidates() -> list[Path]:
     if not FOLDER.is_dir():
         log(f"Drive folder not found: {FOLDER}")
@@ -75,9 +95,16 @@ def candidates() -> list[Path]:
     out = []
     for p in sorted(FOLDER.iterdir()):
         n = p.name.lower()
-        if p.suffix.lower() in AUDIO and "sermon" in n and "audio" in n and not n.startswith("."):
+        if p.suffix.lower() in AUDIO and not n.startswith("."):
             out.append(p)
     return out
+
+
+def key(p: Path) -> str:
+    try:
+        return f"{p.name}|{p.stat().st_size}"
+    except OSError:
+        return p.name
 
 
 def done() -> dict:
@@ -200,14 +227,14 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     state = done()
-    new = [p for p in candidates() if p.name not in state]
+    new = [p for p in candidates() if key(p) not in state and settled(p)]
     if not new:
         return 0
     git(WORSHIP, "fetch", "-q", "origin", "main")
     git(SITE, "pull", "-q", "--rebase", "--autostash")
-    changed = []
+    changed, moved = [], []
     for p in new:
-        day = sunday_of(p.name)
+        day = sunday_of(p.name) or last_sunday(p)
         if not day:
             log(f"skipped {p.name}: no Sunday date in the name")
             continue
@@ -228,14 +255,25 @@ def main() -> int:
             continue
         feed.write_text(f2)
         page.write_text(p2)
-        state[p.name] = {"date": day.isoformat(), "url": url, "title": label(s)}
+        state[key(p)] = {"date": day.isoformat(), "url": url, "title": label(s)}
         changed.append(f"{day} {label(s)}")
+        moved.append(p)
     if changed and not a.dry_run:
         git(SITE, "add", "feed.xml", "sermons.html")
         git(SITE, "commit", "-q", "-m", "sermons: " + "; ".join(changed))
         git(SITE, "push", "-q")
         STATE.write_text(json.dumps(state, indent=1))
         log("published " + "; ".join(changed))
+        # out of "Ready to post" and into "Posted", so the folder only ever shows what is waiting
+        POSTED.mkdir(exist_ok=True)
+        for p in moved:
+            target = POSTED / p.name
+            if target.exists():
+                target = POSTED / f"{p.stem} ({dt.date.today():%Y-%m-%d}){p.suffix}"
+            try:
+                p.rename(target)
+            except OSError as e:
+                log(f"posted but could not move {p.name}: {e}")
     return 0
 
 
