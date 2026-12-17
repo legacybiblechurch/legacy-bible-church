@@ -83,89 +83,72 @@
   <section class="page-header page-header--photo page-header--give">
     <div class="container">
       <h1 data-e="give-1" class="page-header__title">Give</h1>
+      <p class="give-verse"><span data-e="give-2">&ldquo;God loves a cheerful giver.&rdquo;</span> <cite data-e="give-3">2 Corinthians 9:7</cite></p>
     </div>
   </section>
 
-  <!-- SCRIPTURE -->
-  <section class="section section--alt">
+  <!-- GIVE ONLINE -->
+  <section class="section give-main">
     <div class="container">
-      <blockquote class="scripture-block">
-        <p data-e="give-2">&ldquo;Each one must do just as he has purposed in his heart, not grudgingly or under compulsion, for God loves a cheerful giver.&rdquo;</p>
-        <cite data-e="give-3">2 Corinthians 9:7</cite>
-      </blockquote>
+      <div class="give-form">
+        <iframe id="giveFrame" src="https://legacy-bible-church-548355.churchcenter.com/giving" title="Give to Legacy Bible Church" allow="payment" loading="eager"></iframe>
+      </div>
+      <p class="give-note">Card or bank account. Gifts can repeat weekly or monthly and are on your year-end giving statement. <a href="https://legacy-bible-church-548355.churchcenter.com/giving" target="_blank" rel="noopener">Trouble? Open the form in a new tab</a></p>
     </div>
   </section>
 
-  <!-- TWO WAYS TO GIVE -->
-  <section class="section">
+  <!-- OTHER WAYS -->
+  <section class="section section--alt give-other">
     <div class="container">
-      <div class="section-header">
-        <h2 data-e="give-4" class="section-title">Giving to Legacy Bible Church</h2>
-        <p data-e="give-5" class="section-subtitle" style="max-width: 600px;">Give online with a card or bank account. You can also give by Zelle or by check.</p>
+      <h2 data-e="give-4" class="give-other__title">Other ways to give</h2>
+      <div class="give-ways">
+        <div class="give-way">
+          <h3 data-e="give-6">Zelle</h3>
+          <p data-e="give-8">Send from your bank&rsquo;s app to</p>
+          <button type="button" class="give-copy" id="zelleCopyBtn" onclick="copyZelle()"><span data-e="give-9" id="zelleEmail">giving@legacybiblechurch.com</span><span class="give-copy__tag" id="zelleTag">Copy</span></button>
+        </div>
+        <div class="give-way">
+          <h3 data-e="give-11">Check</h3>
+          <p data-e="give-12">Make it payable to <strong>Legacy Bible Church</strong> and bring it on Sunday.</p>
+        </div>
       </div>
-
-      <div class="card-grid card-grid--3">
-
-        <!-- ONLINE -->
-        <div class="card card--featured">
-          <h3 data-e="give-20" class="card__title">Give Online</h3>
-          <p data-e="give-21" class="card__body">Give with a debit card, credit card or bank account. Your gift is recorded for your year-end giving statement.</p>
-          <p data-e="give-22" class="card__body" style="margin-top: 0.75rem;">You can also set up a gift that repeats every week or month.</p>
-          <a data-e="give-23" class="btn btn-primary btn-lg" href="https://legacy-bible-church-548355.churchcenter.com/giving" target="_blank" rel="noopener" style="margin-top:1rem; width:100%;">Give Online</a>
-        </div>
-
-        <!-- ZELLE -->
-        <div class="card">
-          <h3 data-e="give-6" class="card__title">Give via Zelle</h3>
-          <p data-e="give-7" class="card__body">Send through your bank&rsquo;s app. Zelle does not charge a fee.</p>
-          <p data-e="give-8" class="card__body" style="margin-top: 0.75rem;">Open your banking app, tap <strong>Zelle</strong> and send to:</p>
-          <div class="zelle-email-block">
-            <span data-e="give-9" class="zelle-email" id="zelleEmail">giving@legacybiblechurch.com</span>
-          </div>
-          <button onclick="copyZelle()" id="zelleCopyBtn" class="btn-copy" style="margin-top:0.75rem; width:100%;">Copy Email</button>
-          <p data-e="give-10" id="zelleCopied" style="font-size:0.8rem; color: var(--accent, #c8c8c8); margin-top: 0.5rem; display:none;">Copied!</p>
-          <a class="zelle-qr" href="https://enroll.zellepay.com/qr-codes?data=eyJ0b2tlbiI6ImdpdmluZ0BsZWdhY3liaWJsZWNodXJjaC5jb20iLCJuYW1lIjoiTEVHQUNZIiwiYWN0aW9uIjoiUEFZTUVOVCJ9" target="_blank" rel="noopener">
-            <img src="images/zelle-qr.svg" alt="Zelle QR code for Legacy Bible Church" width="180" height="180">
-            <span data-e="give-19" class="zelle-qr__caption">Or scan this in your bank&rsquo;s Zelle</span>
-          </a>
-        </div>
-
-        <!-- CHECK -->
-        <div class="card">
-          <h3 data-e="give-11" class="card__title">Give by Check</h3>
-          <p data-e="give-12" class="card__body">Make checks payable to <strong>Legacy Bible Church</strong> and bring them on Sunday.</p>
-        </div>
-
-      </div>
+      <p data-e="give-18" class="give-tax">Gifts to Legacy Bible Church are tax-deductible as gifts to a church.</p>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="section section--alt">
-    <div class="container">
-      <div class="section-header">
-        <h2 data-e="give-14" class="section-title">Common Questions</h2>
-      </div>
-      <div class="faq-list">
-
-        <details class="faq-item">
-          <summary class="faq-item__question">Can I give recurring?</summary>
-          <div class="faq-item__answer">
-            <p data-e="give-17">Yes. Tap <strong>Give Online</strong> and choose how often your gift repeats. Many banks also let you schedule a repeating Zelle payment in their app.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary class="faq-item__question">Is my donation tax-deductible?</summary>
-          <div class="faq-item__answer">
-            <p data-e="give-18">Yes. Churches are recognized as tax-exempt under federal law and do not need to formally apply for 501(c)(3) status to qualify. Donations to Legacy Bible Church are tax-deductible as contributions to a religious organization. Consult your tax advisor for personal guidance.</p>
-          </div>
-        </details>
-
-      </div>
-    </div>
-  </section>
-
+  <style>
+    .give-verse { margin-top: .75rem; color: rgba(255,255,255,.75); font-size: 1.05rem; }
+    .give-verse cite { display: block; margin-top: .35rem; font-style: normal; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+    .give-main { padding-top: 3rem; }
+    .give-form { max-width: 560px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    .give-form iframe { display: block; width: 100%; height: 720px; border: 0; background: #fff; }
+    .give-note { max-width: 560px; margin: 1rem auto 0; text-align: center; font-size: .9rem; color: #8a8a8a; }
+    .give-note a { color: inherit; text-decoration: underline; }
+    .give-other__title { text-align: center; font-size: 1.25rem; margin-bottom: 1.5rem; }
+    .give-ways { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .give-way { padding: 1.4rem 1.5rem; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+    .give-way h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+    .give-way p { color: #9a9a9a; font-size: .95rem; }
+    .give-copy { margin-top: .75rem; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .9rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #eee; font: inherit; font-size: .9rem; cursor: pointer; text-align: left; }
+    .give-copy span:first-child { overflow-wrap: anywhere; }
+    .give-copy__tag { flex: none; font-size: .8rem; color: #c9a54a; font-weight: 600; }
+    .give-tax { max-width: 760px; margin: 1.5rem auto 0; text-align: center; font-size: .85rem; color: #7a7a7a; }
+    @media (max-width: 640px) { .give-ways { grid-template-columns: 1fr; } .give-main { padding-top: 1.5rem; } .give-main .container { padding-left: 0; padding-right: 0; } .give-form { border-radius: 0; } .give-note { padding: 0 1.25rem; } }
+  </style>
+  <script>
+    (function () {
+      var NEED = 470, H = 720, box = document.querySelector('.give-form'), f = document.getElementById('giveFrame');
+      function fit() {
+        var w = box.clientWidth;
+        if (w >= NEED) { f.style.width = '100%'; f.style.height = H + 'px'; f.style.transform = ''; box.style.height = ''; return; }
+        var k = w / NEED;
+        f.style.width = NEED + 'px'; f.style.height = H + 'px';
+        f.style.transform = 'scale(' + k + ')'; f.style.transformOrigin = '0 0';
+        box.style.height = Math.ceil(H * k) + 'px';
+      }
+      fit(); window.addEventListener('resize', fit);
+    })();
+  </script>
 
   <!-- FOOTER -->
   <footer class="footer">
@@ -206,9 +189,9 @@
   <script>
     function copyZelle() {
       navigator.clipboard.writeText('giving@legacybiblechurch.com').then(function() {
-        var btn = document.getElementById('zelleCopyBtn');
-        btn.textContent = 'Copied!';
-        setTimeout(function() { btn.textContent = 'Copy Email'; }, 2000);
+        var tag = document.getElementById('zelleTag');
+        tag.textContent = 'Copied';
+        setTimeout(function() { tag.textContent = 'Copy'; }, 2000);
       });
     }
   </script>
