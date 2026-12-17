@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <style>
     .stream-wrap {
       max-width: 900px;
@@ -255,8 +255,8 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
-  <script src="js/live.js?v=2"></script>
+  <script src="js/main.js?v=5"></script>
+  <script src="js/live.js?v=3"></script>
   <script>
     (function () {
       var cfg = window.LBCLive || {};
@@ -303,18 +303,12 @@
         badge.style.display = on ? '' : 'none';
         document.title = (on ? 'Live now' : 'Watch Live') + ' | Legacy Bible Church';
       }
-      // Sunday morning in Redlands: a quarter to ten until half past twelve
-      function sundayMorning() {
-        var o = {};
-        new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' })
-          .formatToParts(new Date()).forEach(function (x) { o[x.type] = x.value; });
-        var mins = (+o.hour % 24) * 60 + (+o.minute);
-        return o.weekday === 'Sun' && mins >= 9 * 60 + 45 && mins <= 12 * 60 + 30;
-      }
+      // The shared Sunday window from js/live.js (Pacific time)
+      function inWindow() { return !!(cfg.isLiveWindow && cfg.isLiveWindow()); }
       // Ask YouTube whether the channel is live. cb gets the live video id,
       // '' when it is not live, or null when there was no key to ask with.
       function askYouTube(cb) {
-        if (!cfg.API_KEY || !cfg.CHANNEL_ID) return cb(null);
+        if (!cfg.API_KEY || !cfg.CHANNEL_ID || !window.fetch) return cb(null);
         fetch('https://www.googleapis.com/youtube/v3/search?part=id&channelId=' + encodeURIComponent(cfg.CHANNEL_ID) +
               '&eventType=live&type=video&maxResults=1&key=' + encodeURIComponent(cfg.API_KEY))
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -327,31 +321,35 @@
       }
 
       var vid = videoId(cfg.VIDEO);
-      if (vid) {
-        // this week's link was pasted in by hand
-        embed('https://www.youtube.com/embed/' + vid + '?rel=0&autoplay=1');
-        liveOn(sundayMorning());
-      } else if (!cfg.CHANNEL_ID) {
+      if (!vid && !cfg.CHANNEL_ID) {
         // Not configured yet: a setup hint for whoever is building this
         var text = document.getElementById('streamPlaceholderText');
         if (text) {
           text.innerHTML += '<br><br><em style="color:var(--text-muted);font-size:0.82rem;">' +
             'Setup: add the church YouTube channel ID in <code>js/live.js</code>.</em>';
         }
-      } else {
-        var live = false;
-        function check() {
-          askYouTube(function (id) {
-            if (id) { live = true; embed('https://www.youtube.com/embed/' + id + '?rel=0&autoplay=1'); liveOn(true); return; }
-            if (id === '') { liveOn(false); return; }
-            // no key to ask with: on Sunday morning show the channel's live player and let YouTube say
-            if (sundayMorning() || cfg.AUTO_EMBED) embed('https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(cfg.CHANNEL_ID) + '&rel=0&autoplay=1');
-          });
-        }
-        check();
-        // keep asking through Sunday morning until the stream is up
-        setInterval(function () { if (!live && sundayMorning()) check(); }, 3 * 60 * 1000);
       }
+
+      // Outside the Sunday window the placeholder stays and nothing is fetched.
+      // Inside it the player appears and YouTube is asked every 3 minutes.
+      function check() {
+        if (!inWindow()) { liveOn(false); return; }
+        if (vid) embed('https://www.youtube.com/embed/' + vid + '?rel=0&autoplay=1');
+        if (!cfg.CHANNEL_ID) { liveOn(!!vid); return; }
+        askYouTube(function (id) {
+          if (id) {
+            if (!vid) embed('https://www.youtube.com/embed/' + id + '?rel=0&autoplay=1');
+            liveOn(true);
+            return;
+          }
+          if (id === '') { liveOn(false); return; }
+          // no answer from YouTube: show the pasted video or the channel's live player and let YouTube say
+          if (!vid) embed('https://www.youtube.com/embed/live_stream?channel=' + encodeURIComponent(cfg.CHANNEL_ID) + '&rel=0&autoplay=1');
+          liveOn(!!vid);
+        });
+      }
+      check();
+      setInterval(check, 3 * 60 * 1000);
     })();
   </script>
   <script src="js/edit-mode.js?v=4"></script>

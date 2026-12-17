@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <style>
     .hymnal-intro {
       max-width: 720px;
       margin: 0 auto 2rem;
       text-align: center;
       color: var(--text-secondary);
+      font-size: 1.0625rem; /* 17px body text */
       line-height: 1.75;
     }
     .hymnal-search {
@@ -30,7 +31,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--text-primary);
-      font-size: 1rem;
+      font-size: 1.0625rem;
       font-family: inherit;
       -webkit-appearance: none;
     }
@@ -44,9 +45,9 @@
       width: 16px; height: 16px; color: var(--text-muted); pointer-events: none;
     }
     .hymnal-noresults {
-      text-align: center; color: var(--text-secondary); padding: 2rem 0; font-size: 0.95rem;
+      text-align: center; color: var(--text-secondary); padding: 2rem 0; font-size: 1.0625rem;
     }
-    .az-nav[hidden], .hymnal-section[hidden], .hymnal-songs li[hidden] { display: none !important; }
+    .hymnal-search[hidden], .az-nav[hidden], .hymnal-section[hidden], .hymnal-songs li[hidden] { display: none !important; }
     .az-nav {
       display: flex;
       flex-wrap: wrap;
@@ -126,7 +127,51 @@
     }
     @media (max-width: 600px) {
       .hymnal-songs { columns: 1; }
-      .az-nav a { width: 30px; height: 30px; font-size: 0.78rem; }
+    }
+    /* phones and touch screens: every tap target at least 54px tall */
+    @media (max-width: 600px), (pointer: coarse) {
+      /* the A to Z bar becomes one row that slides sideways */
+      .az-nav {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0.5rem 0;
+      }
+      .az-nav::-webkit-scrollbar { display: none; }
+      .az-nav a { flex: 0 0 auto; width: 46px; height: 54px; font-size: 1rem; }
+      /* each song is a full width row: title on the left and Lyrics on the right */
+      .hymnal-songs li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 54px;
+        padding: 0;
+        margin-bottom: 0;
+        font-size: 1.0625rem;
+      }
+      .hymnal-songs li > a:first-child,
+      .hymnal-songs li > span:first-child {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        min-height: 54px;
+        padding: 0.4rem 0;
+      }
+      /* .lyrics-btn lives in styles.css: page scoped override for touch */
+      .hymnal-songs .lyrics-btn {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 64px;
+        margin-left: 0;
+        padding: 0 0.9rem;
+        font-size: 0.85rem;
+      }
     }
     /* Song Book header photo */
     /* the intro sits over the photo: lighter words with a soft shadow */
@@ -223,7 +268,7 @@
     <div class="container">
 
       <p class="hymnal-intro">
-        These are the hymns and contemporary songs we sing on Sundays. Click a title to find a recording on YouTube or click Lyrics to read the words.
+        These are the hymns and contemporary songs we sing on Sundays. Tap a title to find it on YouTube. Tap Lyrics to read the words.
       </p>
 
       <div class="hymnal-search">
@@ -277,8 +322,8 @@
 
   <script src="https://worship.legacybiblechurch.com/js/songs-data.js"></script>
   <script src="https://worship.legacybiblechurch.com/js/sung.js"></script>
-  <script src="js/hymnal-list.js?v=3"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/hymnal-list.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     (function () {
       var bar = document.querySelector('.az-nav');

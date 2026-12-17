@@ -30,7 +30,7 @@
     if (m) {
       var book = canon(m[1]); if (!book) return null;
       var ref = (book === 'Psalms' ? 'Psalm' : book) + ' ' + m[2];
-      if (m[3]) { ref += ':' + m[3]; if (m[4]) ref += '–' + (m[5] ? m[4] + ':' + m[5] : m[4]); }
+      if (m[3]) { ref += ':' + m[3]; if (m[4]) ref += '-' + (m[5] ? m[4] + ':' + m[5] : m[4]); }
       return { book: book, ch: +m[2], v: +(m[3] || 0), v2: m[4] && !m[5] ? +m[4] : 0, ref: ref, raw: m[0] };
     }
     m = BOOKONLY.exec(text);
@@ -89,7 +89,10 @@
     '.sf-empty{padding:34px 0;text-align:center;color:var(--text-muted,#9a9a9e)}' +
     '.sf-more{display:block;margin:18px auto 0;font:inherit;font-size:14px;background:none;border:1px solid var(--border,#2a2a2e);color:var(--text,#fff);border-radius:8px;padding:10px 18px;cursor:pointer}' +
     '@media(max-width:600px){.sf-row select{flex:1 1 46%}.sf-sort{margin-left:0}' +
-      '.sf-results .sermon-date{min-width:0;width:100%}.sf-results .sermon-title{flex:1 1 60%}.sf-results .sf-ref{order:3}}';
+      '.sf-results .sermon-date{min-width:0;width:100%}.sf-results .sermon-title{flex:1 1 60%}.sf-results .sf-ref{order:3}' +
+      // anything tappable gets a 54px tall place to tap on a phone
+      '.sf select{min-height:54px;font-size:15px}.sf-more{min-height:54px;font-size:15px}' +
+      '.sf-clear{position:relative}.sf-clear::after{content:"";position:absolute;left:-6px;right:-6px;top:-15px;bottom:-15px}}';
   document.head.appendChild(css);
 
   function options(counts, order, all) {
@@ -108,7 +111,7 @@
       '<select id="sf-year" aria-label="Year">' + options(byYear, function (a, b) { return b - a; }, 'Year') + '</select>' +
       // only offered when the page actually says who preached (data-speaker on a row)
       (Object.keys(bySpeaker).length ? '<select id="sf-who" aria-label="Preacher">' + options(bySpeaker, function (a, b) { return a.localeCompare(b); }, 'Any preacher') + '</select>' : '<select id="sf-who" hidden><option value=""></option></select>') +
-      '<select id="sf-sort" class="sf-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option><option value="bible">Bible order</option></select>' +
+      '<select id="sf-sort" class="sf-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="title">Title A to Z</option><option value="bible">Bible order</option></select>' +
     '</div>' +
     '<div class="sf-meta" id="sf-meta" hidden><span id="sf-count"></span><button class="sf-clear" id="sf-clear">Clear</button></div>' +
     '<ul class="sf-results" id="sf-results" hidden></ul>';
@@ -128,7 +131,8 @@
     return function (a, b) { return (b.date || 0) - (a.date || 0); };
   }
 
-  function run() {
+  function run() { render(); save(); }
+  function render() {
     // "John 17" means the passage, not any sermon preached on the 17th: pull a
     // Bible reference out of the query and match it against each sermon's passage
     var text = q.value, want = passageOf(text);
@@ -178,6 +182,42 @@
   q.addEventListener('input', function () { shown = 40; clearTimeout(timer); timer = setTimeout(run, 120); });
   [selBook, selYear, selWho, selSort].forEach(function (s) { s.addEventListener('change', function () { shown = 40; run(); }); });
   bar.querySelector('#sf-clear').onclick = function () { q.value = ''; selBook.value = selYear.value = selWho.value = ''; selSort.value = 'new'; shown = 40; run(); q.focus(); };
+
+  /* ── remember the search and the open years for this visit ─── */
+  var MEMO = 'lbc.sermonsFind.v1';
+  function openYears() {
+    var open = [];
+    host.querySelectorAll('.year-toggle[aria-expanded="true"]').forEach(function (b) {
+      var y = b.querySelector('.year-label'); if (y) open.push(y.textContent.trim());
+    });
+    return open;
+  }
+  function save() {
+    try {
+      sessionStorage.setItem(MEMO, JSON.stringify({ q: q.value, book: selBook.value, year: selYear.value,
+        who: selWho.value, sort: selSort.value, open: openYears() }));
+    } catch (e) {}
+  }
+  function restore() {
+    var m;
+    try { m = JSON.parse(sessionStorage.getItem(MEMO) || 'null'); } catch (e) { m = null; }
+    if (!m || typeof m !== 'object') return;
+    function pick(sel, v) {
+      if (typeof v === 'string' && Array.prototype.some.call(sel.options, function (o) { return o.value === v; })) sel.value = v;
+    }
+    if (typeof m.q === 'string') q.value = m.q;
+    pick(selBook, m.book); pick(selYear, m.year); pick(selWho, m.who); pick(selSort, m.sort);
+    if (Array.isArray(m.open)) host.querySelectorAll('.year-toggle').forEach(function (b) {
+      var y = b.querySelector('.year-label');
+      if (y && m.open.indexOf(y.textContent.trim()) >= 0 && b.nextElementSibling) {
+        b.setAttribute('aria-expanded', 'true'); b.nextElementSibling.hidden = false;
+      }
+    });
+    run();
+  }
+  restore();
+  // the page toggles a year first, then this hears the same click
+  host.addEventListener('click', function (e) { if (e.target.closest('.year-toggle')) save(); });
 
   window.__sermonFinder = { rows: rows, passageOf: passageOf };
 })();

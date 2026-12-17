@@ -33,14 +33,47 @@ window.LBCLive = {
   VIDEO: "",
 
   // ── Advanced ───────────────────────────────────────────
-  // If true, when VIDEO is blank the page still tries to embed
-  // whatever the channel is streaming live right now — no weekly
-  // paste needed. Downside: YouTube shows a black "video
-  // unavailable" box whenever the channel is NOT live, so the page
-  // looks broken between services. Leave false unless you're okay
-  // with that trade-off.
+  // No longer used. The page only shows a player during the live
+  // window below and never outside it.
   AUTO_EMBED: false,
+
+  // ── The live window (Pacific time, Sundays) ─────────────
+  // One source of truth for every page. Matches the church app
+  // (legacy-app/backend/routers/public.py LIVE_START and LIVE_END).
+  LIVE_START: "10:15",
+  LIVE_END: "12:30",
 
   // ── Service time shown on the page ──────────────────────
   SERVICE_TIME: "Sundays at 10:30 AM Pacific",
 };
+
+/* ── Church clock helpers. Nothing below needs editing. ─────────
+   The church's clock decides "today" and the Sunday window, never the
+   phone's. Pages call LBCLive.pacificNow() and LBCLive.isLiveWindow(). */
+(function (L) {
+  var ZONE = 'America/Los_Angeles';
+  var DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  function mins(hhmm) { var p = String(hhmm).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+
+  // { date: 'YYYY-MM-DD', weekday: 0 (Sunday) to 6, minutes: minutes since midnight } in Pacific time
+  L.pacificNow = function () {
+    var o = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hour12: false, weekday: 'short', year: 'numeric',
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date()).forEach(function (x) { o[x.type] = x.value; });
+    return {
+      date: o.year + '-' + o.month + '-' + o.day,
+      weekday: DAYS[o.weekday],
+      minutes: (+o.hour % 24) * 60 + (+o.minute)
+    };
+  };
+
+  // Today in Pacific time as YYYY-MM-DD
+  L.pacificToday = function () { return L.pacificNow().date; };
+
+  // Sunday from LIVE_START to LIVE_END Pacific
+  L.isLiveWindow = function () {
+    var n = L.pacificNow();
+    return n.weekday === 0 && n.minutes >= mins(L.LIVE_START || '10:15') && n.minutes <= mins(L.LIVE_END || '12:30');
+  };
+})(window.LBCLive);

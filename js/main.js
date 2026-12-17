@@ -14,6 +14,8 @@
    * Run a callback once the DOM is ready.
    * If it's already loaded, call immediately.
    */
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   function ready(fn) {
     if (document.readyState !== 'loading') {
       fn();
@@ -171,7 +173,7 @@
 
       var targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight - 12;
 
-      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      window.scrollTo({ top: targetTop, behavior: REDUCED ? 'auto' : 'smooth' });
 
       // Update URL hash without jumping
       if (history.pushState) {
@@ -560,7 +562,7 @@
     }, { passive: true });
 
     btn.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     });
   }
 
@@ -663,8 +665,15 @@
   function initPageTransition() {
     // Fade in is handled by CSS on body
 
+    // Back on an iPhone restores the page from memory. Never let it come back faded out.
+    window.addEventListener('pageshow', function () {
+      document.body.classList.remove('page-exit');
+    });
+    if (REDUCED) return;
+
     // Fade out before navigating to another page
     document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       var link = e.target.closest('a[href]');
       if (!link) return;
 
@@ -733,9 +742,9 @@
     initActiveNavLink();
     initSmoothScroll();
     initScrolledNav();
-    initRipple();
+    if (!REDUCED) initRipple();
     initAutoReveal();       // assign reveal classes before observing
-    initBlurScroll();       // blur/unblur as elements enter/leave viewport
+    if (!REDUCED) initBlurScroll();       // blur/unblur as elements enter/leave viewport
     initScrollReveal();
     initRevealDelays();
     initFadeIn();

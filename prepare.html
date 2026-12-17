@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
 </head>
 <body>
 
@@ -91,8 +91,6 @@
   <!-- THIS SUNDAY -->
   <section class="section">
     <div class="container prep">
-      <p class="prep-stale" id="prepStale" style="display:none;"></p>
-
       <div id="prepOrder"><p data-e="prepare-5" class="prep-empty">Loading this Sunday&hellip;</p></div>
 
       <!-- Hidden 2026-11-14: the weekly Saturday email is not being sent yet, so the page must not promise it.
@@ -165,10 +163,28 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
   <script src="js/edit-mode.js?v=4"></script>
-  <script src="https://worship.legacybiblechurch.com/js/songs-data.js"></script>
-  <script src="https://worship.legacybiblechurch.com/js/worship-service.js"></script>
-  <script src="js/prepare.js?v=2"></script>
+  <script src="js/live.js?v=3"></script>
+  <script src="js/prepare.js?v=3"></script>
+  <script>
+    // The Worship Studio files load without holding up the page. If they fail or
+    // take too long the order area says this Sunday has not been set yet.
+    (function () {
+      var files = ['https://worship.legacybiblechurch.com/js/songs-data.js',
+                   'https://worship.legacybiblechurch.com/js/worship-service.js'];
+      var left = files.length, done = false;
+      function finish() { if (window.LBCPrepare) window.LBCPrepare.render(); }
+      function settled() { if (--left === 0) { done = true; finish(); } }
+      files.forEach(function (src) {
+        var s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = settled; s.onerror = settled;
+        document.body.appendChild(s);
+      });
+      // never sit on Loading: show what is known after 8 seconds
+      setTimeout(function () { if (!done) finish(); }, 8000);
+    })();
+  </script>
 </body>
 </html>

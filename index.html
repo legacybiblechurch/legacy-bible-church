@@ -11,7 +11,7 @@
        so a brief render block is fine and it guarantees Great Vibes is ready
        before the handwriting animation begins. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <style>
     /* ---- Transparent nav over the hero photo (home only) ---- */
     .nav:not(.past-hero) {
@@ -136,24 +136,32 @@
       .hero--photo .hero-ctas { width: 100%; }
       .hero--photo .hero-first, .hero--photo .hero-live { flex: 1 1 auto; justify-content: center; }
     }
+    /* Curtain: short version, about 1.2s in all */
+    .lbc-no-curtain .page-curtain { display: none; }
+    .page-curtain__panel { transition-duration: 0.55s; }
+    .page-curtain__center { transition: opacity 0.3s ease; }
+    .curtain-go .curtain-logo { animation-duration: 0.55s; }
+    .curtain-location { display: none; }
+      .hero-live .hero-first__arrow { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- PAGE REVEAL CURTAIN -->
+  <!-- PAGE REVEAL CURTAIN: once per visit, never with reduced motion, about 1.2s in all -->
   <script>
     (function () {
-      // Skip curtain when navigating from within the site
-      var fromWithinSite = document.referrer &&
-                           document.referrer.indexOf(window.location.hostname) !== -1;
+      var KEY = 'lbc.curtain.session';
+      var seen = false;
+      try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fromWithinSite = document.referrer && document.referrer.indexOf(window.location.hostname) !== -1;
 
-      if (fromWithinSite) {
-        document.addEventListener('DOMContentLoaded', function () {
-          var c = document.getElementById('pageCurtain');
-          if (c) c.style.display = 'none';
-        });
+      if (seen || still || fromWithinSite) {
+        // hidden before it can paint
+        document.documentElement.classList.add('lbc-no-curtain');
         return;
       }
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
 
       var _opened = false;
       function openCurtain() {
@@ -162,19 +170,16 @@
         var c = document.getElementById('pageCurtain');
         if (!c) return;
         c.classList.add('is-open');
-        setTimeout(function () { c.style.display = 'none'; }, 1200);
+        setTimeout(function () { c.style.display = 'none'; }, 600);
       }
 
-      // Start the logo-draw animation once the DOM is ready
       document.addEventListener('DOMContentLoaded', function () {
         var center = document.querySelector('.page-curtain__center');
         if (center) center.classList.add('curtain-go');
       });
 
-      // Always open curtain after fixed time — unconditional, never blocked
-      setTimeout(openCurtain, 3900);
-
-      // Click anywhere to skip
+      // open at 0.6s and gone by 1.2s, never blocked
+      setTimeout(openCurtain, 600);
       document.addEventListener('click', openCurtain, { once: true });
     })();
   </script>
@@ -261,10 +266,10 @@
     <div class="container hero-inner">
       <h1 data-e="index-8" class="hero-hidden-title">Legacy Bible Church in Redlands, California</h1>
       <div class="hero-left">
-        <p data-e="index-1" class="hero-when" data-editable="hero-tagline" data-label="Hero — Tagline">Sundays, 10:30 am</p>
+        <p data-e="index-1" class="hero-when" data-editable="hero-tagline" data-label="Hero — Tagline">Sundays at 10:30 AM</p>
         <div class="hero-ctas">
-          <a href="connect.html" class="hero-first" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
-          <a href="watch.html" class="hero-live">Watch Live</a>
+          <a href="connect.html" class="hero-first" id="heroFirst" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="watch.html" class="hero-live" id="heroLive">Watch Live</a>
         </div>
       </div>
       <p data-e="index-10" class="hero-where">Legacy Bible Church<br>Redlands, California</p>
@@ -324,7 +329,30 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
+  <script src="js/live.js?v=3" defer></script>
+  <script>
+    // Sunday 10:15 to 12:30 Pacific: Watch Live takes the one gold button and First Sunday steps back
+    document.addEventListener('DOMContentLoaded', function () {
+      var L = window.LBCLive;
+      var first = document.getElementById('heroFirst');
+      var live = document.getElementById('heroLive');
+      if (!L || !L.isLiveWindow || !first || !live) return;
+      function apply() {
+        var on = L.isLiveWindow();
+        first.className = on ? 'hero-live' : 'hero-first';
+        live.className = on ? 'hero-first' : 'hero-live';
+        // the gold button always sits first
+        if (on && live.nextElementSibling !== first) first.parentNode.insertBefore(live, first);
+        if (!on && first.nextElementSibling !== live) first.parentNode.insertBefore(first, live);
+      }
+      apply();
+      setInterval(apply, 60 * 1000);
+      // a phone left open from Saturday catches up the moment it comes back
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) apply(); });
+      window.lbcHeroApply = apply;
+    });
+  </script>
   <script src="js/edit-mode.js?v=4"></script>
 </body>
 </html>

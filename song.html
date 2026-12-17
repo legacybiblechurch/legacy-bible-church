@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <style>
     /* ── Screen layout ──────────────────────────────────── */
     .song-wrap {
@@ -84,16 +84,8 @@
     .lyric-block {
       margin-bottom: 1.75rem;
     }
-    .lyric-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
-    }
     .lyric-lines {
-      font-size: 1.05rem;
+      font-size: 1.0625rem; /* 17px */
       line-height: 1.75;
       color: var(--text-primary);
       white-space: pre-wrap;
@@ -101,8 +93,25 @@
     .lyrics-empty {
       padding: 3rem 0;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 1.0625rem;
       text-align: center;
+    }
+    .lyrics-empty a { color: var(--accent-bright); }
+
+    /* phones and touch screens: every tap target at least 54px tall */
+    @media (max-width: 600px), (pointer: coarse) {
+      .song-actions .btn-youtube,
+      .btn-print {
+        min-height: 54px;
+        padding: 0 1.25rem;
+        font-size: 1rem;
+      }
+      .btn-back {
+        min-height: 54px;
+        padding-right: 1rem;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
     }
 
     /* ── Print header (hidden on screen) ────────────────── */
@@ -155,11 +164,6 @@
         margin-bottom: 1rem;
       }
 
-      .lyric-label {
-        font-size: 7pt;
-        color: #888;
-        letter-spacing: 0.15em;
-      }
       .lyric-lines {
         font-size: 11pt;
         color: #111;
@@ -261,7 +265,7 @@
         </div>
 
         <!-- Back link -->
-        <a href="hymnal.html" class="btn-back">
+        <a href="hymnal.html" class="btn-back" id="back-link">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M9 2L4 7L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -321,26 +325,68 @@
   </footer>
 
   <script src="https://worship.legacybiblechurch.com/js/songs-data.js"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
       const slug   = params.get('s') || '';
-      const song   = LEGACY_SONGS[slug];
 
       const titleEl   = document.getElementById('song-title');
       const actionsEl = document.getElementById('song-actions');
       const lyricsEl  = document.getElementById('lyrics-body');
+      const backEl    = document.getElementById('back-link');
+
+      // Back returns to the same letter in the Song Book (hymnal-list.js saves it)
+      try {
+        const place = JSON.parse(sessionStorage.getItem('lbc.songbook.v1') || 'null');
+        if (place && !place.q && /^([A-Z]|num)$/.test(place.letter || '')) {
+          backEl.href = 'hymnal.html#hym-' + place.letter;
+        }
+      } catch (e) {}
+
+      // a quiet sentence with a way back to the Song Book
+      function showNote(text, linkText) {
+        lyricsEl.textContent = '';
+        const p = document.createElement('p');
+        p.className = 'lyrics-empty';
+        p.appendChild(document.createTextNode(text));
+        if (linkText) {
+          p.appendChild(document.createTextNode(' '));
+          const a = document.createElement('a');
+          a.href = backEl.getAttribute('href');
+          a.textContent = linkText;
+          p.appendChild(a);
+        }
+        lyricsEl.appendChild(p);
+      }
+      function decode(t) {
+        const d = document.createElement('textarea');
+        d.innerHTML = t || '';
+        return d.value;
+      }
+
+      // the song library lives on the worship site; if it did not load,
+      // name the song from its address and say so instead of "Loading…" forever
+      if (typeof LEGACY_SONGS === 'undefined' || !LEGACY_SONGS) {
+        const words = slug.split('-').filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        titleEl.textContent = words || 'Song Book';
+        if (words) document.title = words + ' | Legacy Bible Church';
+        showNote('The words could not load. Try again in a moment.', 'Back to the Song Book');
+        return;
+      }
+
+      const song = Object.prototype.hasOwnProperty.call(LEGACY_SONGS, slug) ? LEGACY_SONGS[slug] : null;
 
       if (!song) {
         document.title = 'Song Not Found | Legacy Bible Church';
         titleEl.textContent = 'Song not found';
-        lyricsEl.innerHTML  = '<p class="lyrics-empty">This song isn\'t in our song book yet. <a href="hymnal.html" style="color:var(--accent-bright)">Return to the song book →</a></p>';
+        showNote('This song is not in our Song Book yet.', 'Back to the Song Book');
         return;
       }
 
       // Page title & heading
-      const cleanTitle = song.title.replace(/&rsquo;/g,"'").replace(/&mdash;/g,"—").replace(/&amp;/g,"&").replace(/&lsquo;/g,"'");
+      const cleanTitle = decode(song.title || slug);
       document.title = cleanTitle + ' | Legacy Bible Church';
       document.getElementById('page-title').textContent = cleanTitle + ' | Legacy Bible Church';
       titleEl.textContent = cleanTitle;
@@ -362,16 +408,24 @@
 
       // Lyrics
       if (!song.lyrics || song.lyrics.length === 0) {
-        lyricsEl.innerHTML = '<p class="lyrics-empty">Lyrics for this song haven\'t been added yet. Check back soon.</p>';
+        showNote('The words for this song are not added yet. Check back soon.');
         return;
       }
 
-      lyricsEl.innerHTML = song.lyrics.map(block => `
-        <div class="lyric-block">
-          ${block.label ? `<p class="lyric-label">${block.label}</p>` : ''}
-          <p class="lyric-lines">${block.lines.join('\n')}</p>
-        </div>
-      `).join('');
+      // one block per part of the song with a blank gap between them.
+      // No "Verse 1" or "Chorus" labels: only the words.
+      lyricsEl.textContent = '';
+      song.lyrics.forEach(block => {
+        const lines = (block && Array.isArray(block.lines)) ? block.lines : [];
+        if (!lines.length) return;
+        const div = document.createElement('div');
+        div.className = 'lyric-block';
+        const p = document.createElement('p');
+        p.className = 'lyric-lines';
+        p.textContent = lines.map(decode).join('\n');
+        div.appendChild(p);
+        lyricsEl.appendChild(div);
+      });
     })();
   </script>
 </body>

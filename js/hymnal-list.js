@@ -39,6 +39,20 @@
     return { slug: slug, title: title, youtube: L[slug].youtube || '', letter: letterOf(title), key: sortKey(title) };
   }).sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
 
+  // the song library did not load (or came back empty): say so plainly
+  // instead of showing an empty A to Z bar and a blank list
+  if (!songs.length) {
+    if (navEl) navEl.hidden = true;
+    var searchBox = document.querySelector('.hymnal-search');
+    if (searchBox) searchBox.hidden = true;
+    listEl.textContent = '';
+    var msg = document.createElement('p');
+    msg.className = 'hymnal-noresults';
+    msg.textContent = 'The song list could not load. Try again in a moment.';
+    listEl.appendChild(msg);
+    return;
+  }
+
   // group
   var groups = {};
   songs.forEach(function (s) { (groups[s.letter] = groups[s.letter] || []).push(s); });
@@ -66,7 +80,7 @@
         '<a href="song.html?s=' + esc(s.slug) + '" class="lyrics-btn" title="View &amp; print lyrics">Lyrics</a></li>';
     }).join('');
     return '<div class="hymnal-section" id="hym-' + id + '">' +
-      '<h2 class="hymnal-letter">' + (c === '#' ? '0–9' : c) + '</h2>' +
+      '<h2 class="hymnal-letter">' + (c === '#' ? '0 to 9' : c) + '</h2>' +
       '<ul class="hymnal-songs">' + items + '</ul></div>';
   }).join('');
 
@@ -100,5 +114,77 @@
     // support ?q= in the URL
     var qp = new URLSearchParams(location.search).get('q');
     if (qp) { search.value = qp; runFilter(); }
+  }
+
+  // ── remember the place ────────────────────────────────────────────────────
+  // Opening a song saves where the person was (letter, scroll, search) so the
+  // song page's Back link and the browser's back button return them there.
+  var KEY = 'lbc.songbook.v1';
+  function readPlace() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      return (v && typeof v === 'object') ? v : null;
+    } catch (e) { return null; }
+  }
+  function savePlace(letter) {
+    var place = { letter: letter || '', y: Math.round(window.scrollY || 0) };
+    var q = search ? search.value.trim() : '';
+    if (q) place.q = q;
+    try { sessionStorage.setItem(KEY, JSON.stringify(place)); } catch (e) {}
+  }
+  listEl.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="song.html"]') : null;
+    if (!a) return;
+    var sec = a.closest('.hymnal-section');
+    savePlace(sec ? sec.id.replace(/^hym-/, '') : '');
+  });
+
+  // jump straight there (the site sets smooth scrolling which would animate it)
+  function jumpTo(y) {
+    try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, y); }
+  }
+  function offsetTop() {
+    var nav = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-height'), 10) || 72;
+    return nav + (navEl && !navEl.hidden ? navEl.offsetHeight : 0) + 12;
+  }
+  function scrollToLetter(id) {
+    var sec = document.getElementById('hym-' + id);
+    if (!sec) return false;
+    jumpTo(sec.getBoundingClientRect().top + window.scrollY - offsetTop());
+    return true;
+  }
+
+  // the saved scroll is only trusted if the saved letter is on screen there
+  function yShowsLetter(p) {
+    if (typeof p.y !== 'number') return false;
+    var sec = document.getElementById('hym-' + p.letter);
+    if (!sec) return false;
+    var top = sec.getBoundingClientRect().top + window.scrollY;
+    return p.y + window.innerHeight > top && p.y < top + sec.offsetHeight;
+  }
+
+  var navType = '';
+  try { navType = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+  var fromSong = /\/song\.html/.test(document.referrer || '') || navType === 'back_forward';
+  var hashLetter = (location.hash.match(/^#hym-([A-Za-z]|num)$/) || [])[1] || '';
+  var place = fromSong ? readPlace() : null;
+
+  if (place || hashLetter) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    var restore = function () {
+      if (place && place.q && search) {
+        search.value = place.q;
+        search.dispatchEvent(new Event('input'));
+        jumpTo(place.y || 0);
+      } else if (place && yShowsLetter(place) && (!hashLetter || hashLetter === place.letter)) {
+        jumpTo(place.y);
+      } else {
+        scrollToLetter(hashLetter || (place && place.letter) || '');
+      }
+    };
+    restore();
+    // once more after fonts and the photo settle so the place holds
+    window.addEventListener('load', function () { setTimeout(restore, 0); });
   }
 })();

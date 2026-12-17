@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=52">
   <style>
     /* Sermon page extras */
     .subscribe-strip {
@@ -45,12 +45,13 @@
     .year-toggle[aria-expanded="true"] .year-arrow { transform: rotate(180deg); }
     .year-sermons { list-style: none; padding: 0 0 16px 0; margin: 0; }
     .sermon-item { padding: 10px 0; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
-    .sermon-date { font-size: 13px; color: var(--text-muted); min-width: 130px; }
-    .sermon-title { font-size: 15px; font-weight: 600; color: var(--text-primary, #efefef); flex: 1; }
-    .sermon-desc { font-size: 13px; color: var(--text-muted); width: 100%; padding-left: 146px; line-height: 1.5; }
+    .sermon-date { font-size: 15px; color: var(--text-muted); min-width: 150px; }
+    .sermon-title { font-size: 17px; font-weight: 600; color: var(--text-primary, #efefef); flex: 1; }
+    .sermon-desc { font-size: 15px; color: var(--text-muted); width: 100%; padding-left: 166px; line-height: 1.5; }
     @media(max-width:600px) { .sermon-desc { padding-left: 0; } }
 
     .play-btn {
+      position: relative;
       background: none; border: 1.5px solid var(--gold, #C9A84C); color: var(--gold, #C9A84C);
       border-radius: 50%; width: 28px; height: 28px; font-size: 10px;
       cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
@@ -59,12 +60,40 @@
     .play-btn:hover, .play-btn.playing { background: var(--gold, #C9A84C); color: #000; }
     #sermon-player-bar {
       position: fixed; bottom: 0; left: 0; right: 0; background: #111; border-top: 1px solid #333;
-      padding: 12px 24px; display: none; align-items: center; gap: 16px; z-index: 9999;
+      padding: 12px 24px; display: none; align-items: center; gap: 12px 16px; z-index: 9999; flex-wrap: wrap;
     }
     #sermon-player-bar.active { display: flex; }
-    #player-title { font-size: 13px; color: #fff; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #player-title { font-size: 15px; color: #fff; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #player-audio { flex: 2; min-width: 0; }
+    .player-tool {
+      font: inherit; font-size: 14px; font-weight: 600; color: #ddd; background: none;
+      border: 1px solid #333; border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap;
+    }
+    .player-tool.on { color: var(--gold, #C9A84C); border-color: var(--gold, #C9A84C); }
     #player-close { background: none; border: none; color: #999; font-size: 20px; cursor: pointer; padding: 0 4px; }
+    #player-msg { width: 100%; font-size: 15px; color: #f0c674; }
+    #player-msg:empty { display: none; }
+    .resume-line {
+      display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; color: var(--text-muted, #9a9a9e);
+      background: none; border: none; padding: 0; margin: 0 0 14px; min-height: 54px; cursor: pointer;
+    }
+    .resume-line[hidden] { display: none; }
+    .resume-line span { color: var(--gold, #C9A84C); font-weight: 600; }
+    .resume-line:hover span { text-decoration: underline; }
+    @media(max-width:600px) {
+      /* the circle stays small, the place to tap is 54px */
+      .play-btn::after { content: ""; position: absolute; inset: -13px; }
+      #sermon-player-bar { padding: 10px 14px; }
+      #player-title { flex: 1 1 calc(100% - 70px); }
+      #player-audio { flex: 1 1 100%; order: 3; }
+      .player-tool { order: 4; min-height: 54px; min-width: 54px; padding: 0 14px; font-size: 15px; }
+      #player-close { min-height: 54px; min-width: 54px; }
+      #player-msg { order: 5; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .play-btn, .subscribe-btn, .year-arrow { transition: none !important; }
+      .live-dot, .sermons-live__dot { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -149,6 +178,7 @@
       <div class="section-header">
         <p data-e="sermons-868" class="section-subtitle" id="archive-note">Every sermon from Pastor Todd Barnett since 2011.</p>
       </div>
+      <button type="button" class="resume-line" id="resume-line" data-no-edit hidden></button>
       <div class="archive-accordion">
         <div class="year-group">
   <button class="year-toggle" aria-expanded="false">
@@ -693,7 +723,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
   <script>
     // Year accordion
     document.querySelectorAll('.year-toggle').forEach(function(btn) {
@@ -707,53 +737,225 @@
   </script>
 
   <!-- AUDIO PLAYER BAR -->
-  <div id="sermon-player-bar">
-    <div id="player-title">—</div>
+  <div id="sermon-player-bar" data-no-edit>
+    <div id="player-title"></div>
     <audio id="player-audio" controls preload="none" style="height:36px;"></audio>
-    <button id="player-close" onclick="closePlayer()" title="Close">&#x2715;</button>
+    <button type="button" class="player-tool" id="player-speed" aria-label="Playback speed">1x</button>
+    <button type="button" class="player-tool" id="player-sleep" aria-label="Sleep timer">Sleep</button>
+    <button type="button" id="player-close" onclick="closePlayer()" title="Close" aria-label="Close player">&#x2715;</button>
+    <div id="player-msg" role="status"></div>
   </div>
   <script>
-    var currentBtn = null;
-    function playSermon(btn) {
-      var li = btn.closest('li');
-      var url = li.dataset.url;
-      var title = li.querySelector('.sermon-title').textContent;
+    // Sermon player. Same habits as the church app player (legacy-app/frontend/src/lib/player.tsx):
+    // it remembers the spot and the speed, has a sleep timer and lock screen controls.
+    (function () {
+      var RESUME_KEY = 'lbc.resume.v1';   // { audioUrl: { t: seconds, at: savedTime } } (older saves were plain seconds)
+      var SPEED_KEY = 'lbc.speed.v1';
+      var SPEEDS = [1, 1.25, 1.5, 0.75];
+      var SLEEP = [0, 15, 30, 60];
       var audio = document.getElementById('player-audio');
       var bar = document.getElementById('sermon-player-bar');
-      if (currentBtn && currentBtn !== btn) {
-        currentBtn.classList.remove('playing');
-        currentBtn.innerHTML = '&#9654;';
-      }
-      if (currentBtn === btn && !audio.paused) {
-        audio.pause();
-        btn.classList.remove('playing');
-        btn.innerHTML = '&#9654;';
-        currentBtn = null;
-        return;
-      }
-      document.getElementById('player-title').textContent = title;
-      audio.src = url;
-      audio.play();
-      bar.classList.add('active');
-      btn.classList.add('playing');
-      btn.innerHTML = '&#9646;&#9646;';
-      currentBtn = btn;
-      audio.onended = function() {
-        btn.classList.remove('playing');
-        btn.innerHTML = '&#9654;';
-        currentBtn = null;
-      };
-    }
-    function closePlayer() {
-      var audio = document.getElementById('player-audio');
-      audio.pause();
-      audio.src = '';
-      document.getElementById('sermon-player-bar').classList.remove('active');
-      if (currentBtn) { currentBtn.classList.remove('playing'); currentBtn.innerHTML = '&#9654;'; currentBtn = null; }
-    }
-  </script>
+      var titleEl = document.getElementById('player-title');
+      var msg = document.getElementById('player-msg');
+      var speedBtn = document.getElementById('player-speed');
+      var sleepBtn = document.getElementById('player-sleep');
+      var resumeLine = document.getElementById('resume-line');
+      var currentUrl = '', currentTitle = '', lastSave = 0, sleepIdx = 0, sleepAt = 0, sleepTimer = null;
 
-  <script src="js/sermon-finder.js?v=7"></script>
+      function readResume() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(RESUME_KEY) || '{}');
+          if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+          var out = {};
+          Object.keys(raw).forEach(function (k) {
+            var v = raw[k];
+            if (typeof v === 'number' && isFinite(v)) out[k] = { t: v, at: 0 };
+            else if (v && typeof v.t === 'number' && isFinite(v.t)) out[k] = { t: v.t, at: +v.at || 0 };
+          });
+          return out;
+        } catch (e) { return {}; }
+      }
+      function writeResume(all) {
+        try { localStorage.setItem(RESUME_KEY, JSON.stringify(all)); } catch (e) {}
+      }
+      function readSpeed() {
+        try { var v = Number(localStorage.getItem(SPEED_KEY)); return SPEEDS.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; }
+      }
+      var speed = readSpeed();
+
+      function clock(sec) {
+        sec = Math.floor(sec);
+        var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+        return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      // Save the spot. Only once past 10 seconds; forget it within 30 seconds of the end.
+      function remember(final) {
+        if (!currentUrl) return;
+        var all = readResume();
+        var d = isFinite(audio.duration) ? audio.duration : 0;
+        if (final || (d && audio.currentTime > d - 30)) {
+          if (!(currentUrl in all)) return;
+          delete all[currentUrl];
+        } else if (audio.currentTime > 10) {
+          all[currentUrl] = { t: Math.floor(audio.currentTime), at: Date.now() };
+        } else return;
+        writeResume(all);
+      }
+
+      function rowsFor(url) {
+        return Array.prototype.filter.call(document.querySelectorAll('li.sermon-item'), function (li) { return li.dataset.url === url; });
+      }
+      // Every copy of the row (the archive and the search results) shows the same state.
+      // Only touches a button whose state is wrong, so the watcher below never loops.
+      function markButtons() {
+        var on = currentUrl && !audio.paused;
+        document.querySelectorAll('li.sermon-item .play-btn').forEach(function (b) {
+          var want = !!(on && b.closest('li').dataset.url === currentUrl);
+          if (b.classList.contains('playing') === want) return;
+          b.classList.toggle('playing', want);
+          b.innerHTML = want ? '&#9646;&#9646;' : '&#9654;';
+          b.title = want ? 'Pause' : 'Play';
+        });
+      }
+      // The search list is rebuilt as people type, so watch it and mark new copies.
+      new MutationObserver(function () { if (currentUrl && !audio.paused) markButtons(); })
+        .observe(document.querySelector('.archive-accordion').parentNode, { childList: true, subtree: true });
+
+      // A quiet line above the list: the sermon most recently left part way through.
+      function showResumeLine() {
+        var all = readResume(), best = null;
+        Object.keys(all).forEach(function (url) {
+          if (url === currentUrl && !audio.paused) return;
+          if (!rowsFor(url).length) return;
+          if (!best || all[url].at > all[best].at) best = url;
+        });
+        if (!best) { resumeLine.hidden = true; return; }
+        var t = (rowsFor(best)[0].querySelector('.sermon-title') || {}).textContent || 'your sermon';
+        resumeLine.dataset.url = best;
+        resumeLine.innerHTML = '';
+        resumeLine.appendChild(document.createTextNode('Continue '));
+        var b = document.createElement('span'); b.textContent = t.trim(); resumeLine.appendChild(b);
+        resumeLine.appendChild(document.createTextNode(' at ' + clock(all[best].t)));
+        resumeLine.hidden = false;
+      }
+      resumeLine.addEventListener('click', function () {
+        var li = rowsFor(resumeLine.dataset.url)[0];
+        if (li) start(li);
+      });
+
+      function showError() {
+        msg.textContent = 'This sermon could not play. Try again.';
+        markButtons();
+      }
+
+      function start(li) {
+        var url = li.dataset.url;
+        var title = ((li.querySelector('.sermon-title') || {}).textContent || '').trim();
+        if (url !== currentUrl) {
+          remember(false);
+          currentUrl = url; currentTitle = title;
+          audio.src = url;
+        }
+        titleEl.textContent = currentTitle;
+        msg.textContent = '';
+        bar.classList.add('active');
+        resumeLine.hidden = true;
+        setMedia();
+        audio.defaultPlaybackRate = speed;
+        audio.playbackRate = speed;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function (e) { if (!e || e.name !== 'AbortError') showError(); });
+        markButtons();
+      }
+
+      window.playSermon = function (btn) {
+        var li = btn.closest('li');
+        if (li.dataset.url === currentUrl && !audio.paused) { audio.pause(); return; }
+        start(li);
+      };
+      window.closePlayer = function () {
+        remember(false);
+        audio.pause();
+        audio.removeAttribute('src'); audio.load();
+        currentUrl = ''; currentTitle = '';
+        setSleep(0);
+        msg.textContent = '';
+        bar.classList.remove('active');
+        markButtons();
+        showResumeLine();
+      };
+
+      audio.addEventListener('loadedmetadata', function () {
+        var d = isFinite(audio.duration) ? audio.duration : 0;
+        var saved = readResume()[currentUrl];
+        if (saved && saved.t && (!d || saved.t < d - 30) && audio.currentTime < 5) audio.currentTime = saved.t;
+      });
+      audio.addEventListener('play', function () {
+        audio.playbackRate = speed;
+        msg.textContent = '';
+        markButtons();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      });
+      audio.addEventListener('pause', function () {
+        remember(false);
+        markButtons();
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+      });
+      audio.addEventListener('ended', function () { remember(true); markButtons(); });
+      audio.addEventListener('error', function () { if (currentUrl && audio.getAttribute('src')) showError(); });
+      audio.addEventListener('timeupdate', function () {
+        if (sleepAt && Date.now() >= sleepAt) { audio.pause(); setSleep(0); }
+        if (Date.now() - lastSave > 5000) { lastSave = Date.now(); remember(false); }
+      });
+      window.addEventListener('pagehide', function () { remember(false); });
+
+      // Speed: 1x, 1.25x, 1.5x, 0.75x. Kept for next time.
+      function showSpeed() { speedBtn.textContent = speed + 'x'; speedBtn.classList.toggle('on', speed !== 1); }
+      speedBtn.addEventListener('click', function () {
+        speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+        audio.defaultPlaybackRate = speed; audio.playbackRate = speed;
+        try { localStorage.setItem(SPEED_KEY, String(speed)); } catch (e) {}
+        showSpeed();
+      });
+      showSpeed();
+
+      // Sleep timer: off, 15, 30, 60 minutes. A timeout plus a check on every position update while the phone is locked.
+      function setSleep(i) {
+        sleepIdx = i;
+        clearTimeout(sleepTimer);
+        sleepAt = SLEEP[i] ? Date.now() + SLEEP[i] * 60000 : 0;
+        if (sleepAt) sleepTimer = setTimeout(function () { audio.pause(); setSleep(0); }, SLEEP[i] * 60000);
+        sleepBtn.textContent = SLEEP[i] ? 'Sleep ' + SLEEP[i] + ' min' : 'Sleep';
+        sleepBtn.classList.toggle('on', !!SLEEP[i]);
+      }
+      sleepBtn.addEventListener('click', function () { setSleep((sleepIdx + 1) % SLEEP.length); });
+
+      // Lock screen controls
+      function setMedia() {
+        if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: currentTitle,
+            artist: 'Pastor Todd Barnett',
+            album: 'Legacy Bible Church',
+            artwork: [{ src: new URL('images/podcast-cover.jpg', location.href).href, sizes: '1400x1400', type: 'image/jpeg' }]
+          });
+          var ms = navigator.mediaSession;
+          ms.setActionHandler('play', function () { var p = audio.play(); if (p && p.catch) p.catch(showError); });
+          ms.setActionHandler('pause', function () { audio.pause(); });
+          ms.setActionHandler('seekbackward', function (d) { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 15)); });
+          ms.setActionHandler('seekforward', function (d) {
+            var t = audio.currentTime + ((d && d.seekOffset) || 30);
+            audio.currentTime = isFinite(audio.duration) ? Math.min(t, audio.duration) : t;
+          });
+        } catch (e) {}
+      }
+
+      showResumeLine();
+    })();
+  </script>
+  <script src="js/sermon-finder.js?v=8"></script>
   <script src="js/edit-mode.js?v=4"></script>
 </body>
 </html>

@@ -3,17 +3,28 @@
  * Renders this Sunday's order of worship from what Worship Studio published:
  *   https://worship.legacybiblechurch.com/js/worship-service.js  (the order)
  *   https://worship.legacybiblechurch.com/js/songs-data.js       (song titles and links)
- * Both load as plain scripts before this file. Nothing here is typed by hand.
+ * prepare.html loads both without blocking the page and calls LBCPrepare.render()
+ * when they arrive or fail. Nothing here is typed by hand.
+ * window.WORSHIP_FOR is the date the order was set for. A date before today
+ * (Pacific) is a past Sunday and is never shown as this Sunday.
  * scripts/sunday_mail.py builds the Saturday email from the same two files.
  */
 (function () {
   'use strict';
 
-  var SERVICE = window.WORSHIP_SERVICE || [];
-  var SAVED = window.WORSHIP_SAVED || {};
-  // songs-data.js declares `const LEGACY_SONGS`, a global binding but not a window property
-  var SONGS = (typeof LEGACY_SONGS !== 'undefined' ? LEGACY_SONGS : window.LEGACY_SONGS) || {};
+  var SERVICE = [];
+  var SAVED = {};
+  var SONGS = {};
   var ZONE = 'America/Los_Angeles';
+  var NOT_SET = 'This Sunday has not been set yet. Check back Saturday evening.';
+
+  // Pacific date and weekday from js/live.js, the one church clock
+  function now() {
+    if (window.LBCLive && window.LBCLive.pacificNow) return window.LBCLive.pacificNow();
+    var d = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date());
+    var p = d.split('-');
+    return { date: d, weekday: new Date(+p[0], +p[1] - 1, +p[2]).getDay(), minutes: 0 };
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -22,14 +33,10 @@
     return n;
   }
 
-  // The coming Sunday in church time. On a Sunday it is today.
-  function sundayLabel() {
-    var parts = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric' })
-      .formatToParts(new Date()).reduce(function (o, p) { o[p.type] = p.value; return o; }, {});
-    var local = new Date(+parts.year, +parts.month - 1, +parts.day);
-    var ahead = (7 - local.getDay()) % 7;
-    local.setDate(local.getDate() + ahead);
-    return local.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  // 'YYYY-MM-DD' as 'Sunday, December 20'
+  function dayLabel(ymd) {
+    var p = String(ymd).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   }
 
   function songOf(slug) { return SONGS[slug] || { title: slug.replace(/-/g, ' ') }; }
@@ -45,15 +52,25 @@
   function render() {
     var host = document.getElementById('prepOrder');
     var dateLine = document.getElementById('prepDate');
-    if (dateLine) dateLine.textContent = sundayLabel();
+    if (!host) return;
+    SERVICE = Array.isArray(window.WORSHIP_SERVICE) ? window.WORSHIP_SERVICE : [];
+    SAVED = window.WORSHIP_SAVED || {};
+    // songs-data.js declares `const LEGACY_SONGS`, a global binding but not a window property
+    SONGS = (typeof LEGACY_SONGS !== 'undefined' ? LEGACY_SONGS : window.LEGACY_SONGS) || {};
+    var t = now();
+    var forDate = /^\d{4}-\d{2}-\d{2}$/.test(window.WORSHIP_FOR || '') ? window.WORSHIP_FOR : '';
     host.innerHTML = '';
 
     // the After Prayer Song is only music for when the service ends, not something to prepare for
     var items = SERVICE.filter(function (it) { return it && !it.after && (it.type === 'song' || it.type === 'scripture' || it.type === 'sermon' || it.type === 'words'); });
-    if (!items.length) {
-      host.appendChild(el('p', 'prep-empty', 'This Sunday has not been set yet. Check back Saturday evening.'));
+    // a past Sunday, an undated order or nothing at all: say so instead of showing old data as current
+    if (!items.length || !forDate || forDate < t.date) {
+      if (dateLine) dateLine.textContent = 'This Sunday';
+      host.appendChild(el('p', 'prep-empty', NOT_SET));
       return;
     }
+    if (dateLine) dateLine.textContent = dayLabel(forDate);
+    var readWhen = t.weekday === 6 ? 'tonight' : (forDate === t.date ? 'before the service' : 'before Sunday');
 
     var sermonAt = -1;
     items.forEach(function (it, i) { if (it.type === 'sermon' && sermonAt < 0) sermonAt = i; });
@@ -98,7 +115,7 @@
 
       if (it.type === 'sermon') {
         var mb = block('Sermon', it.title || 'Sermon', it.passage ? it.passage : '');
-        if (it.passage) mb.appendChild(el('p', 'prep-item__note', 'Read ' + it.passage + ' tonight so the sermon lands on ground you already know.'));
+        if (it.passage) mb.appendChild(el('p', 'prep-item__note', 'Read ' + it.passage + ' ' + readWhen + ' so the sermon lands on ground you already know.'));
         host.appendChild(mb);
         return;
       }
@@ -108,29 +125,6 @@
         host.appendChild(block('Together', w.title || 'The Lord’s Table'));
       }
     });
-  }
-
-  // A quiet warning if the order was set before last Sunday's service, so it is a past Sunday's.
-  function checkFreshness() {
-    var note = document.getElementById('prepStale');
-    if (!note || !window.fetch) return;
-    fetch('https://api.github.com/repos/legacybiblechurch/worship/commits?path=js/worship-service.js&per_page=1')
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (list) {
-        var when = list && list[0] && list[0].commit && list[0].commit.committer && list[0].commit.committer.date;
-        if (!when) return;
-        // noon on the most recent Sunday, church time: an order set before it is a past Sunday's
-        var p = new Intl.DateTimeFormat('en-US', { timeZone: ZONE, weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hour12: false })
-          .formatToParts(new Date()).reduce(function (o, x) { o[x.type] = x.value; return o; }, {});
-        var local = new Date(+p.year, +p.month - 1, +p.day, +p.hour % 24);
-        var lastSunday = new Date(local); lastSunday.setDate(local.getDate() - local.getDay()); lastSunday.setHours(12, 0, 0, 0);
-        if (lastSunday > local) lastSunday.setDate(lastSunday.getDate() - 7);
-        var setLocal = new Date(new Intl.DateTimeFormat('en-US', { timeZone: ZONE, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false }).format(new Date(when)).replace(/, 24:/, ', 00:'));
-        if (setLocal < lastSunday) {
-          note.textContent = 'This order was set on ' + new Date(when).toLocaleDateString('en-US', { timeZone: ZONE, month: 'long', day: 'numeric' }) + ' and may be from a past Sunday.';
-          note.style.display = '';
-        }
-      }).catch(function () {});
   }
 
   function initSignup() {
@@ -146,6 +140,7 @@
     });
   }
 
-  if (document.readyState !== 'loading') { render(); checkFreshness(); initSignup(); }
-  else document.addEventListener('DOMContentLoaded', function () { render(); checkFreshness(); initSignup(); });
+  window.LBCPrepare = { render: render };
+  if (document.readyState !== 'loading') initSignup();
+  else document.addEventListener('DOMContentLoaded', initSignup);
 })();

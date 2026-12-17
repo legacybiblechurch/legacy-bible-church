@@ -62,7 +62,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -485,8 +485,8 @@ blockquote {
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 40px;
-  height: 40px;
+  width: 54px;
+  height: 54px;
   border-radius: var(--radius);
   cursor: pointer;
   transition: background var(--transition);
@@ -562,7 +562,7 @@ body:has(.mobile-menu.open) .nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 46px;
+  min-height: 54px;
   padding: 9px 10px;
   font-size: 1.125rem;
   font-weight: 500;
@@ -645,9 +645,10 @@ body:has(.mobile-menu.open) .nav {
   justify-content: center;
   gap: 8px;
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1;
+  min-height: 54px;
   padding: 12px 28px;
   border-radius: var(--radius);
   border: 1px solid transparent;
@@ -3858,4 +3859,25 @@ main, section, footer {
   /* a phone cannot fit the form inside the page: a button opens the same form full screen */
   .pc-form { display: none; }
   .pc-form-phone { display: block; }
+}
+
+
+/* ============================================================
+   BUILD STANDARD: sizes and still motion
+   Body text 17px and taps 54px tall. When the phone asks for
+   reduced motion everything shows at once and nothing moves.
+   ============================================================ */
+.card__body, .footer-col p { font-size: 1rem; }
+.inline-link { font-size: 1rem; display: inline-flex; align-items: center; min-height: 44px; }
+.prep-item__note, .prep-stale { font-size: 1rem; }
+.lyrics-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem; font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .fade-in, .hero *, .hero-inner {
+    opacity: 1 !important; transform: none !important;
+    transition: none !important; animation: none !important;
+  }
+  .live-dot, .sermons-live__dot, .card--trace::after, .btn-give-pulse, .ripple, .hero-scroll-hint { animation: none !important; }
+  body.page-exit { animation: none !important; opacity: 1 !important; }
 }
