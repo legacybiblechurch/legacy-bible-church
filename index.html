@@ -39,14 +39,14 @@
       min-height: 100svh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      align-items: stretch;
+      justify-content: flex-end;
+      text-align: left;
       position: relative;
       overflow: hidden;
-      padding: 120px 24px;
+      padding: 120px 0 64px;
       background-image:
-        linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.42) 40%, rgba(10,10,10,0.82) 100%),
+        linear-gradient(180deg, rgba(10,10,10,0.38) 0%, rgba(10,10,10,0.2) 45%, rgba(10,10,10,0.88) 100%),
         url('images/church-photo.jpg');
       background-size: cover;
       background-position: center 22%;
@@ -55,9 +55,33 @@
     .hero--photo .hero-inner {
       position: relative;
       z-index: 2;
-      display: block;
-      max-width: 820px;
-      padding-top: 0;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+    .hero--photo .hero-left { display: flex; flex-direction: column; gap: 20px; }
+    .hero--photo .hero-when {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #c9a66a;
+      text-shadow: 0 1px 16px rgba(0,0,0,0.6);
+    }
+    .hero--photo .hero-where {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      text-align: right;
+      color: rgba(246,244,240,0.82);
+      text-shadow: 0 1px 16px rgba(0,0,0,0.6);
     }
     .hero--photo .hero-hidden-title {
       position: absolute;
@@ -70,12 +94,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 14px 36px;
-      margin-bottom: 30px;
-      opacity: 0;
-      transform: translateY(24px);
-      animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+      gap: 14px;
     }
     .hero--photo .hero-first {
       display: inline-flex;
@@ -97,24 +116,25 @@
     .hero--photo .hero-first__arrow { font-weight: 400; transition: transform 0.25s ease; }
     .hero--photo .hero-first:hover .hero-first__arrow { transform: translateX(4px); }
     .hero--photo .hero-live {
-      color: #f6f4f0;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.8em 1.25em;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff;
       font-size: clamp(1.05rem, 2.2vw, 1.35rem);
       font-weight: 600;
+      line-height: 1.1;
       white-space: nowrap;
-      text-shadow: 0 2px 18px rgba(0,0,0,0.55);
-      padding: 0.85em 0.2em;
-      transition: color 0.2s ease;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .hero--photo .hero-live:hover { color: #c9a66a; }
-    .hero--photo .hero-sub {
-      font-size: clamp(1.02rem, 1.7vw, 1.2rem);
-      font-weight: 300;
-      color: #f3f1ec;
-      letter-spacing: 0.01em;
-      line-height: 1.6;
-      max-width: 34ch;
-      margin: 0 auto;
-      text-shadow: 0 1px 20px rgba(0,0,0,0.55);
+    .hero--photo .hero-live:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+    @media (max-width: 640px) {
+      .hero--photo { padding-bottom: 44px; }
+      .hero--photo .hero-inner { flex-direction: column; align-items: flex-start; gap: 22px; }
+      .hero--photo .hero-where { text-align: left; font-size: 0.95rem; }
+      .hero--photo .hero-ctas { width: 100%; }
+      .hero--photo .hero-first, .hero--photo .hero-live { flex: 1 1 auto; justify-content: center; }
     }
   </style>
 </head>
@@ -240,11 +260,14 @@
   <section class="hero hero--photo">
     <div class="container hero-inner">
       <h1 data-e="index-8" class="hero-hidden-title">Legacy Bible Church in Redlands, California</h1>
-      <div class="hero-ctas">
-        <a href="connect.html" class="hero-first" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
-        <a href="watch.html" class="hero-live">Watch Live</a>
+      <div class="hero-left">
+        <p data-e="index-1" class="hero-when" data-editable="hero-tagline" data-label="Hero — Tagline">Sundays, 10:30 am</p>
+        <div class="hero-ctas">
+          <a href="connect.html" class="hero-first" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="watch.html" class="hero-live">Watch Live</a>
+        </div>
       </div>
-      <p data-e="index-1" class="hero-sub" data-editable="hero-tagline" data-label="Hero — Tagline">Sundays, 10:30 am<br>Redlands, California</p>
+      <p class="hero-where">Legacy Bible Church<br>Redlands, California</p>
     </div>
   </section>
 
