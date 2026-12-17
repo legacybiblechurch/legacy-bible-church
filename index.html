@@ -66,39 +66,46 @@
       clip: rect(0 0 0 0);
       white-space: nowrap;
     }
-    .hero--photo .hero-first {
-      display: inline-flex;
+    .hero--photo .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5em;
-      padding: 0.42em 0.9em 0.46em 1.05em;
-      margin-bottom: 26px;
-      border: 1.5px solid rgba(243,241,236,0.7);
-      border-radius: 6px;
-      color: #f6f4f0;
-      font-size: clamp(1.55rem, 7vw, 3.6rem);
-      white-space: nowrap;
+      justify-content: center;
+      gap: 14px 36px;
+      margin-bottom: 30px;
       opacity: 0;
       transform: translateY(24px);
       animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+    .hero--photo .hero-first {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+      padding: 0.85em 1.35em;
+      border-radius: 10px;
+      background: #b8965a;
+      color: #141210;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.005em;
       line-height: 1.1;
-      text-shadow: 0 2px 24px rgba(0,0,0,0.5);
-      background: rgba(10,10,10,0.18);
-      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      transition: background 0.2s ease, transform 0.2s ease;
     }
-    .hero--photo .hero-first__arrow {
-      font-weight: 400;
-      font-size: 0.8em;
-      transition: transform 0.25s ease;
-    }
-    .hero--photo .hero-first:hover {
-      background: #f3f1ec;
-      border-color: #f3f1ec;
-      color: #0e0e0e;
-      text-shadow: none;
-    }
+    .hero--photo .hero-first:hover { background: #c9a66a; transform: translateY(-1px); }
+    .hero--photo .hero-first__arrow { font-weight: 400; transition: transform 0.25s ease; }
     .hero--photo .hero-first:hover .hero-first__arrow { transform: translateX(4px); }
+    .hero--photo .hero-live {
+      color: #f6f4f0;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      font-weight: 600;
+      white-space: nowrap;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.55);
+      padding: 0.85em 0.2em;
+      transition: color 0.2s ease;
+    }
+    .hero--photo .hero-live:hover { color: #c9a66a; }
     .hero--photo .hero-sub {
       font-size: clamp(1.02rem, 1.7vw, 1.2rem);
       font-weight: 300;
@@ -233,7 +240,10 @@
   <section class="hero hero--photo">
     <div class="container hero-inner">
       <h1 data-e="index-8" class="hero-hidden-title">Legacy Bible Church in Redlands, California</h1>
-      <a href="connect.html" class="hero-first" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
+      <div class="hero-ctas">
+        <a href="connect.html" class="hero-first" data-editable="hero-btn-1" data-label="Home — Hero Button">Your First Sunday<span data-e="index-9" class="hero-first__arrow" aria-hidden="true">&rarr;</span></a>
+        <a href="watch.html" class="hero-live">Watch Live</a>
+      </div>
       <p data-e="index-1" class="hero-sub" data-editable="hero-tagline" data-label="Hero — Tagline">Sundays, 10:30 am<br>Redlands, California</p>
     </div>
   </section>
