@@ -3844,15 +3844,23 @@ main, section, footer {
 .pc-form {
   max-width: 480px;
   margin: 2rem auto 0;
-  border-radius: 10px;
+  border-radius: 18px;
   overflow: hidden;
-  background: #fff;
+  background: #141414;
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  color-scheme: dark;
 }
+/* Church Center only draws a white form. Turned dark the same way as the Give page */
 .pc-form iframe {
   display: block;
   width: 100%;
-  height: 1240px;
+  height: 1271px;
+  margin-top: -31px;    /* hides Church Center's grey strip above the form */
+  margin-bottom: -95px; /* and the empty strip below Submit */
   border: 0;
+  background: #fff;
+  filter: invert(.92) hue-rotate(180deg);
 }
 .pc-form-phone { display: none; margin-top: 1.5rem; }
 @media (max-width: 600px) {
