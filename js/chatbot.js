@@ -24,7 +24,7 @@
     },
     {
       keys: ['give', 'giving', 'donate', 'donation', 'tithe', 'offering', 'zelle', 'money'],
-      answer: 'You can give via <strong>Zelle</strong> with zero fees — just send to <strong>giving@legacybiblechurch.com</strong> through your bank\'s app. You can also give by check payable to Legacy Bible Church. 100% of every gift goes to the church.'
+      answer: 'You can give online with a card or bank account at <a href="https://legacy-bible-church-548355.churchcenter.com/giving" target="_blank" rel="noopener">our giving page</a>. You can also send a Zelle to <strong>giving@legacybiblechurch.com</strong> or give by check payable to Legacy Bible Church.'
     },
     {
       keys: ['sermon', 'sermons', 'message', 'preach', 'pastor', 'youtube', 'video', 'watch', 'listen', 'online'],
