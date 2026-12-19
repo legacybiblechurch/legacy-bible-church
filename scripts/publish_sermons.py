@@ -12,6 +12,11 @@ Run by hand:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --dry-ru
 Log:          ~/Library/Logs/lbc-sermons.log
 Done list:    ~/.lbc/sermons-published.json (delete a line to publish that file again)
 After posting the file moves to "Sermon Recordings/Posted".
+
+File types: .m4a and .mp3 as they are. Worship Control records the sermon by itself in Chrome and saves
+"YYYY-MM-DD Sermon.m4a" (an mp4 written in pieces as it records): macOS's own afconvert rewrites that as an
+ordinary .m4a first so every podcast app shows its length and can skip around. Older Chrome saves .webm and
+other tools .ogg: those become .m4a with ffmpeg when the Mac has it, and otherwise go up as they are.
 """
 
 from __future__ import annotations
@@ -22,8 +27,10 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -39,8 +46,9 @@ STATE = HOME / ".lbc/sermons-published.json"
 IA = HOME / ".lbc/sermons-venv/bin/ia"
 ITEM = "legacy-bible-church-sermons-todd-barnett"
 DOWNLOAD = f"https://archive.org/download/{ITEM}/"
-AUDIO = (".m4a", ".mp3")
-TYPES = {".m4a": "audio/x-m4a", ".mp3": "audio/mpeg"}
+AUDIO = (".m4a", ".mp3", ".webm", ".ogg")
+TYPES = {".m4a": "audio/x-m4a", ".mp3": "audio/mpeg", ".webm": "audio/webm", ".ogg": "audio/ogg"}
+AFCONVERT = Path("/usr/bin/afconvert")
 
 
 def log(msg: str) -> None:
@@ -168,6 +176,46 @@ def upload(path: Path, name: str, dry: bool) -> str:
     raise RuntimeError(f"uploaded but not served yet: {url}")
 
 
+# ---------- getting a file ready to upload ----------
+def ffmpeg() -> str | None:
+    # launchd runs this with a short PATH, so look where Homebrew puts it too
+    for c in (shutil.which("ffmpeg"), "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"):
+        if c and Path(c).exists():
+            return c
+    return None
+
+
+def fragmented(p: Path) -> bool:
+    """Chrome's recorder writes an mp4 in pieces (an mvex box near the top). Players then may not know its length."""
+    try:
+        with p.open("rb") as f:
+            return b"mvex" in f.read(65536)
+    except OSError:
+        return False
+
+
+def prepare(p: Path, work: Path) -> Path:
+    """The file to upload: the original, or an ordinary .m4a made from it in a temp folder. The original is never changed."""
+    ext = p.suffix.lower()
+    out = work / (p.stem + ".m4a")
+    try:
+        if ext in (".webm", ".ogg"):
+            ff = ffmpeg()
+            if not ff:
+                log(f"no ffmpeg on this Mac: {p.name} goes up as {ext}")
+                return p
+            subprocess.run([ff, "-nostdin", "-y", "-i", str(p), "-vn", "-c:a", "aac", "-b:a", "128k", str(out)],
+                           check=True, capture_output=True)
+            return out
+        if ext == ".m4a" and fragmented(p) and AFCONVERT.exists():
+            subprocess.run([str(AFCONVERT), "-f", "m4af", "-d", "aac", "-b", "128000", str(p), str(out)],
+                           check=True, capture_output=True)
+            return out
+    except (subprocess.CalledProcessError, OSError) as e:
+        log(f"could not convert {p.name}, uploading it as it is: {e}")
+    return p
+
+
 # ---------- feed.xml and sermons.html ----------
 def label(s: dict) -> str:
     return f'{s["title"]}, {s["passage"]}' if s["title"] and s["passage"] else (s["title"] or s["passage"])
@@ -242,13 +290,16 @@ def main() -> int:
         if not s:
             log(f"waiting on {p.name}: the Studio has no sermon saved for {day}")
             continue
-        try:
-            url = upload(p, remote_name(day, s["passage"], p.suffix.lower()), a.dry_run)
-        except Exception as e:  # noqa: BLE001 -- try again next run
-            log(f"upload failed for {p.name}: {e}")
-            continue
+        with tempfile.TemporaryDirectory() as work:
+            src = prepare(p, Path(work))
+            ext = src.suffix.lower()
+            try:
+                url = upload(src, remote_name(day, s["passage"], ext), a.dry_run)
+            except Exception as e:  # noqa: BLE001 -- try again next run
+                log(f"upload failed for {p.name}: {e}")
+                continue
         feed, page = SITE / "feed.xml", SITE / "sermons.html"
-        f2 = add_to_feed(feed.read_text(), day, s, url, p.suffix.lower())
+        f2 = add_to_feed(feed.read_text(), day, s, url, ext)
         p2 = add_to_page(page.read_text(), day, s, url)
         if a.dry_run:
             log(f"would add {day} {label(s)} -> {url}")
