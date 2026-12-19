@@ -311,8 +311,15 @@ def main() -> int:
         moved.append(p)
     if changed and not a.dry_run:
         git(SITE, "add", "feed.xml", "sermons.html")
-        git(SITE, "commit", "-q", "-m", "sermons: " + "; ".join(changed))
-        git(SITE, "push", "-q")
+        # A run whose push failed left its commit behind; the next run then has nothing new to commit.
+        # Commit only when something is staged, and push whatever is waiting (pull and retry once).
+        if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode != 0:
+            git(SITE, "commit", "-q", "-m", "sermons: " + "; ".join(changed))
+        try:
+            git(SITE, "push", "-q")
+        except subprocess.CalledProcessError:
+            git(SITE, "pull", "-q", "--rebase", "--autostash")
+            git(SITE, "push", "-q")
         STATE.write_text(json.dumps(state, indent=1))
         log("published " + "; ".join(changed))
         # out of "Ready to post" and into "Posted", so the folder only ever shows what is waiting
