@@ -136,18 +136,14 @@
       .hero--photo .hero-ctas { width: 100%; }
       .hero--photo .hero-first, .hero--photo .hero-live { flex: 1 1 auto; justify-content: center; }
     }
-    /* Curtain: short version, about 1.2s in all */
+    /* Curtain: full pace, once per visit */
     .lbc-no-curtain .page-curtain { display: none; }
-    .page-curtain__panel { transition-duration: 0.55s; }
-    .page-curtain__center { transition: opacity 0.3s ease; }
-    .curtain-go .curtain-logo { animation-duration: 0.55s; }
-    .curtain-location { display: none; }
       .hero-live .hero-first__arrow { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- PAGE REVEAL CURTAIN: once per visit, never with reduced motion, about 1.2s in all -->
+  <!-- PAGE REVEAL CURTAIN: once per visit, never with reduced motion, full pace -->
   <script>
     (function () {
       var KEY = 'lbc.curtain.session';
@@ -170,7 +166,7 @@
         var c = document.getElementById('pageCurtain');
         if (!c) return;
         c.classList.add('is-open');
-        setTimeout(function () { c.style.display = 'none'; }, 600);
+        setTimeout(function () { c.style.display = 'none'; }, 1200);
       }
 
       document.addEventListener('DOMContentLoaded', function () {
@@ -178,8 +174,8 @@
         if (center) center.classList.add('curtain-go');
       });
 
-      // open at 0.6s and gone by 1.2s, never blocked
-      setTimeout(openCurtain, 600);
+      // the logo draws then the curtain opens at 3.9s, never blocked
+      setTimeout(openCurtain, 3900);
       document.addEventListener('click', openCurtain, { once: true });
     })();
   </script>

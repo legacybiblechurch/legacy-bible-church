@@ -23,7 +23,7 @@ The rules every page is held to are in `docs/LEGACY-BUILD-STANDARD.md` in the ch
 
 | Page | What it shows | When data fails |
 |---|---|---|
-| index.html | Group photo hero. Gold "Your First Sunday" and an outline "Watch Live". During the live window Watch Live takes the gold and moves first. Rechecks every minute and when the phone comes back. The entry curtain shows once per visit, never with reduced motion, and is gone by 1.2s. | Nothing waits on data. |
+| index.html | Group photo hero. Gold "Your First Sunday" and an outline "Watch Live". During the live window Watch Live takes the gold and moves first. Rechecks every minute and when the phone comes back. The entry curtain shows once per visit at its full pace and never with reduced motion. | Nothing waits on data. |
 | watch.html | Outside the live window: the placeholder only, with no YouTube call. Inside it: asks YouTube every 3 minutes, embeds the stream and turns the badge off when the stream ends. `LBCLive.VIDEO` only embeds inside the window. | No answer from YouTube falls back to the channel live player. |
 | prepare.html | The order of service for the date in `WORSHIP_FOR`. "Read X tonight" on Saturday, "before the service" on Sunday, "before Sunday" otherwise. | Not set, past or failed: "This Sunday has not been set yet. Check back Saturday evening." The scripts load async with an 8 second cap. |
 | links.html | Watch card moves first during the live window. The This Sunday card shows only when `WORSHIP_FOR` is today or later. | The This Sunday card stays hidden. |
