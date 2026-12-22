@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Puts each Sunday's sermon on the sermons page, the podcast feed and the church app, with no one doing anything.
+"""Puts a sermon on the sermons page, the podcast feed and the church app, but only after Quaid has reviewed it.
 
 Recordings are edited first. When a sermon's audio is finished, the person who edited it moves it into the shared
-Drive folder "Legacy Media Team/Sermon Recordings/Ready to post". Moving it there is the only way anything is posted:
-the raw recordings and work in progress in "Sermon Recordings" itself are never touched. This script (run on the Mac by launchd, scripts/sermons.plist) finds a new one,
-reads that Sunday's sermon title and passage from the Worship Studio (the worship repo's js/worship-service.js
-history), uploads it to the church's archive.org sermon collection and adds it to feed.xml and sermons.html,
-newest first, in the one list from 2011 to today. The app reads feed.xml.
+Drive folder "Legacy Media Team/Sermon Recordings/Ready to post". NOTHING IS POSTED FROM THERE BY ITSELF (Quaid,
+2026-12-21). This script (run on the Mac every 30 minutes by launchd, scripts/sermons.plist) only moves a new file
+on into "Sermon Recordings/Waiting for review" and stops.
 
-Run by hand:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --dry-run
-Log:          ~/Library/Logs/lbc-sermons.log
-Done list:    ~/.lbc/sermons-published.json (delete a line to publish that file again)
-After posting the file moves to "Sermon Recordings/Posted".
+Quaid reviews each one: the date, title and passage are checked against that Sunday's worship guide and written
+the way the 2011 to 2024 sermons are ("Victory over Anxiety, Philippians 4.4-9": title, comma, passage, with a
+full stop where a verse has a colon). Then it is posted by hand with --approve, which uploads the audio to the
+church's archive.org sermon collection and adds it to feed.xml and sermons.html in date order, in the one list
+from 2011 to today. The app reads feed.xml. After posting the file moves to "Sermon Recordings/Posted".
+
+What is waiting:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --list
+Post one:         ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --approve "part of the file name" \
+                      --date 2026-09-13 --title "The Master's Design for His Possessions" --passage "Matthew 25.14-30"
+                  (add --dry-run to see what it would do first)
+Log:              ~/Library/Logs/lbc-sermons.log
+Done list:        ~/.lbc/sermons-published.json
 
 File types: .m4a and .mp3 as they are. Worship Control records the sermon by itself in Chrome and saves
 "YYYY-MM-DD Sermon.m4a" (an mp4 written in pieces as it records): macOS's own afconvert rewrites that as an
@@ -41,6 +47,7 @@ BASE = HOME / "Claude/Projects/Legacy Bible Church"
 SITE = BASE / "church-website"
 WORSHIP = BASE / "worship"
 FOLDER = HOME / "Library/CloudStorage/GoogleDrive-legacybiblechurchadmin@gmail.com/My Drive/Legacy Media Team/Sermon Recordings/Ready to post"
+REVIEW = FOLDER.parent / "Waiting for review"
 POSTED = FOLDER.parent / "Posted"
 STATE = HOME / ".lbc/sermons-published.json"
 IA = HOME / ".lbc/sermons-venv/bin/ia"
@@ -78,16 +85,6 @@ def sunday_of(name: str) -> dt.date | None:
     return day if day.weekday() == 6 else None
 
 
-def last_sunday(p: Path) -> dt.date | None:
-    """No date in the name: the Sunday on or before the day the file was made (edits are done in the days after)."""
-    try:
-        st = p.stat()
-        made = dt.date.fromtimestamp(getattr(st, "st_birthtime", st.st_mtime))
-    except OSError:
-        return None
-    return made - dt.timedelta(days=(made.weekday() + 1) % 7)
-
-
 def settled(p: Path) -> bool:
     """A file still being copied in changes size; wait until it has sat still for 10 minutes."""
     try:
@@ -96,12 +93,13 @@ def settled(p: Path) -> bool:
         return False
 
 
-def candidates() -> list[Path]:
-    if not FOLDER.is_dir():
-        log(f"Drive folder not found: {FOLDER}")
+def candidates(folder: Path = FOLDER) -> list[Path]:
+    if not folder.is_dir():
+        if folder == FOLDER:
+            log(f"Drive folder not found: {folder}")
         return []
     out = []
-    for p in sorted(FOLDER.iterdir()):
+    for p in sorted(folder.iterdir()):
         n = p.name.lower()
         if p.suffix.lower() in AUDIO and not n.startswith("."):
             out.append(p)
@@ -270,69 +268,97 @@ def add_to_page(text: str, day: dt.date, s: dict, url: str) -> str:
 
 
 # ---------- the run ----------
+def move(p: Path, folder: Path) -> Path | None:
+    folder.mkdir(exist_ok=True)
+    target = folder / p.name
+    if target.exists():
+        target = folder / f"{p.stem} ({dt.date.today():%Y-%m-%d}){p.suffix}"
+    try:
+        p.rename(target)
+        return target
+    except OSError as e:
+        log(f"could not move {p.name} to {folder.name}: {e}")
+        return None
+
+
+def hold() -> int:
+    """The every-30-minutes run: a finished file leaves "Ready to post" for "Waiting for review". Nothing is posted."""
+    for p in candidates():
+        if settled(p) and move(p, REVIEW):
+            log(f"waiting for Quaid's review: {p.name}")
+    return 0
+
+
+def waiting() -> int:
+    files = candidates(REVIEW)
+    for p in files:
+        day = sunday_of(p.name)
+        guess = sermon_for(day) if day else None  # only a hint: the worship guide decides
+        print(f"{p.name}\n    date in the name: {day or 'none'}\n    the Studio has for that day: {label(guess) if guess else 'nothing'}")
+    print(f"{len(files)} waiting for review")
+    return 0
+
+
+def approve(a: argparse.Namespace) -> int:
+    """Quaid said yes to this one, with the date, title and passage as they should read."""
+    hits = [p for p in candidates(REVIEW) + candidates() if a.approve.lower() in p.name.lower()]
+    if len(hits) != 1:
+        print(f'"{a.approve}" matches {len(hits)} files: ' + "; ".join(p.name for p in hits))
+        return 1
+    p = hits[0]
+    try:
+        day = dt.date.fromisoformat(a.date or "")
+    except ValueError:
+        print("--date is needed, as 2026-09-13")
+        return 1
+    s = {"title": (a.title or "").strip(), "passage": (a.passage or "").strip()}
+    if not label(s):
+        print("--title or --passage is needed")
+        return 1
+    git(SITE, "pull", "-q", "--rebase", "--autostash")
+    with tempfile.TemporaryDirectory() as work:
+        src = prepare(p, Path(work))
+        ext = src.suffix.lower()
+        url = upload(src, remote_name(day, s["passage"] or s["title"], ext), a.dry_run)
+    feed, page = SITE / "feed.xml", SITE / "sermons.html"
+    f2 = add_to_feed(feed.read_text(), day, s, url, ext)
+    p2 = add_to_page(page.read_text(), day, s, url)
+    if a.dry_run:
+        log(f"would add {day} {label(s)} -> {url}")
+        return 0
+    feed.write_text(f2)
+    page.write_text(p2)
+    git(SITE, "add", "feed.xml", "sermons.html")
+    # A run whose push failed left its commit behind; commit only when something is staged, then push (pull and retry once).
+    if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode != 0:
+        git(SITE, "commit", "-q", "-m", f"sermons: {day} {label(s)}")
+    try:
+        git(SITE, "push", "-q")
+    except subprocess.CalledProcessError:
+        git(SITE, "pull", "-q", "--rebase", "--autostash")
+        git(SITE, "push", "-q")
+    state = done()
+    state[key(p)] = {"date": day.isoformat(), "url": url, "title": label(s)}
+    STATE.write_text(json.dumps(state, indent=1))
+    log(f"published {day} {label(s)}")
+    move(p, POSTED)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--list", action="store_true", help="what is waiting for review")
+    ap.add_argument("--approve", metavar="FILE", help="post this one: part of its file name")
+    ap.add_argument("--date", help="the day it was preached, 2026-09-13")
+    ap.add_argument("--title")
+    ap.add_argument("--passage", help='as the older sermons have it: "Matthew 25.14-30"')
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    state = done()
-    new = [p for p in candidates() if key(p) not in state and settled(p)]
-    if not new:
-        return 0
-    git(WORSHIP, "fetch", "-q", "origin", "main")
-    git(SITE, "pull", "-q", "--rebase", "--autostash")
-    changed, moved = [], []
-    for p in new:
-        day = sunday_of(p.name) or last_sunday(p)
-        if not day:
-            log(f"skipped {p.name}: no Sunday date in the name")
-            continue
-        s = sermon_for(day)
-        if not s:
-            log(f"waiting on {p.name}: the Studio has no sermon saved for {day}")
-            continue
-        with tempfile.TemporaryDirectory() as work:
-            src = prepare(p, Path(work))
-            ext = src.suffix.lower()
-            try:
-                url = upload(src, remote_name(day, s["passage"], ext), a.dry_run)
-            except Exception as e:  # noqa: BLE001 -- try again next run
-                log(f"upload failed for {p.name}: {e}")
-                continue
-        feed, page = SITE / "feed.xml", SITE / "sermons.html"
-        f2 = add_to_feed(feed.read_text(), day, s, url, ext)
-        p2 = add_to_page(page.read_text(), day, s, url)
-        if a.dry_run:
-            log(f"would add {day} {label(s)} -> {url}")
-            continue
-        feed.write_text(f2)
-        page.write_text(p2)
-        state[key(p)] = {"date": day.isoformat(), "url": url, "title": label(s)}
-        changed.append(f"{day} {label(s)}")
-        moved.append(p)
-    if changed and not a.dry_run:
-        git(SITE, "add", "feed.xml", "sermons.html")
-        # A run whose push failed left its commit behind; the next run then has nothing new to commit.
-        # Commit only when something is staged, and push whatever is waiting (pull and retry once).
-        if subprocess.run(["git", "-C", str(SITE), "diff", "--cached", "--quiet"]).returncode != 0:
-            git(SITE, "commit", "-q", "-m", "sermons: " + "; ".join(changed))
-        try:
-            git(SITE, "push", "-q")
-        except subprocess.CalledProcessError:
-            git(SITE, "pull", "-q", "--rebase", "--autostash")
-            git(SITE, "push", "-q")
-        STATE.write_text(json.dumps(state, indent=1))
-        log("published " + "; ".join(changed))
-        # out of "Ready to post" and into "Posted", so the folder only ever shows what is waiting
-        POSTED.mkdir(exist_ok=True)
-        for p in moved:
-            target = POSTED / p.name
-            if target.exists():
-                target = POSTED / f"{p.stem} ({dt.date.today():%Y-%m-%d}){p.suffix}"
-            try:
-                p.rename(target)
-            except OSError as e:
-                log(f"posted but could not move {p.name}: {e}")
-    return 0
+    if a.list:
+        return waiting()
+    if a.approve:
+        return approve(a)
+    return 0 if a.dry_run else hold()
 
 
 if __name__ == "__main__":

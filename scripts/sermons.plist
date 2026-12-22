@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Publishes new sermon audio from the shared Drive every 30 minutes (scripts/publish_sermons.py).
+<!-- Every 30 minutes moves new sermon audio from "Ready to post" to "Waiting for review". Nothing is posted until Quaid approves it (scripts/publish_sermons.py).
      Install: cp scripts/sermons.plist ~/Library/LaunchAgents/com.legacybiblechurch.sermons.plist
               launchctl load ~/Library/LaunchAgents/com.legacybiblechurch.sermons.plist -->
 <plist version="1.0">
