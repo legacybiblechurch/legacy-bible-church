@@ -8,13 +8,14 @@ on into "Sermon Recordings/Waiting for review" and stops.
 
 Quaid reviews each one: the date, title and passage are checked against that Sunday's worship guide and written
 the way the 2011 to 2024 sermons are ("Victory over Anxiety, Philippians 4.4-9": title, comma, passage, with a
-full stop where a verse has a colon). Then it is posted by hand with --approve, which uploads the audio to the
+full stop where a verse has a colon, "Pt 2" inside the title, and one sentence about the sermon under it). Then it is posted by hand with --approve, which uploads the audio to the
 church's archive.org sermon collection and adds it to feed.xml and sermons.html in date order, in the one list
 from 2011 to today. The app reads feed.xml. After posting the file moves to "Sermon Recordings/Posted".
 
 What is waiting:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --list
 Post one:         ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --approve "part of the file name" \
-                      --date 2026-09-13 --title "The Master's Design for His Possessions" --passage "Matthew 25.14-30"
+                      --date 2026-09-13 --title "The Master's Design for His Possessions" --passage "Matthew 25.14-30" \\
+                      --desc "The one sentence that sits under the title."
                   (add --dry-run to see what it would do first)
 Log:              ~/Library/Logs/lbc-sermons.log
 Done list:        ~/.lbc/sermons-published.json
@@ -223,9 +224,10 @@ def add_to_feed(text: str, day: dt.date, s: dict, url: str, ext: str) -> str:
     if f'url="{url}"' in text:
         return text
     e = html.escape
+    about = s.get("desc") or f"A sermon on {s['passage'] or s['title']}."
     item = (f"    <item>\n      <title>{e(label(s))}</title>\n      <itunes:title>{e(label(s))}</itunes:title>\n"
-            f"      <description>A sermon on {e(s['passage'] or s['title'])}.</description>\n"
-            f"      <itunes:summary>A sermon on {e(s['passage'] or s['title'])}.</itunes:summary>\n"
+            f"      <description>{e(about)}</description>\n"
+            f"      <itunes:summary>{e(about)}</itunes:summary>\n"
             f"      <pubDate>{day:%a, %d %b %Y} 10:00:00 +0000</pubDate>\n"
             f'      <enclosure url="{e(url)}" type="{TYPES[ext]}" length="0"/>\n'
             f'      <guid isPermaLink="false">{e(url)}</guid>\n    </item>\n')
@@ -242,7 +244,8 @@ def add_to_page(text: str, day: dt.date, s: dict, url: str) -> str:
         return text
     li = (f'<li class="sermon-item" data-url="{html.escape(url)}"><span class="sermon-date">{day:%B} {day.day}, {day.year}</span>'
           f'<span class="sermon-title">{html.escape(label(s))}</span>'
-          '<button class="play-btn" onclick="playSermon(this)" title="Play">&#9654;</button></li>\n')
+          '<button class="play-btn" onclick="playSermon(this)" title="Play">&#9654;</button>'
+          + (f'<span class="sermon-desc">{html.escape(s["desc"])}</span>' if s.get("desc") else "") + '</li>\n')
     year = str(day.year)
     g = re.search(r'<span[^>]*class="year-label">' + year + r"</span>", text)
     if not g:
@@ -311,7 +314,7 @@ def approve(a: argparse.Namespace) -> int:
     except ValueError:
         print("--date is needed, as 2026-09-13")
         return 1
-    s = {"title": (a.title or "").strip(), "passage": (a.passage or "").strip()}
+    s = {"title": (a.title or "").strip(), "passage": (a.passage or "").strip(), "desc": (a.desc or "").strip()}
     if not label(s):
         print("--title or --passage is needed")
         return 1
@@ -352,6 +355,7 @@ def main() -> int:
     ap.add_argument("--date", help="the day it was preached, 2026-09-13")
     ap.add_argument("--title")
     ap.add_argument("--passage", help='as the older sermons have it: "Matthew 25.14-30"')
+    ap.add_argument("--desc", help="the one sentence under the title, from the worship guide")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     if a.list:
