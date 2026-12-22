@@ -7,14 +7,14 @@ Drive folder "Legacy Media Team/Sermon Recordings/Ready to post". NOTHING IS POS
 on into "Sermon Recordings/Waiting for review" and stops.
 
 Quaid reviews each one: the date, title and passage are checked against that Sunday's worship guide and written
-the way the 2011 to 2024 sermons are ("Victory over Anxiety, Philippians 4.4-9": title, comma, passage, with a
-full stop where a verse has a colon, "Pt 2" inside the title, and one sentence about the sermon under it). Then it is posted by hand with --approve, which uploads the audio to the
+the way the 2011 to 2024 sermons are ("Victory over Anxiety, Philippians 4:4-9": title, comma, passage with a
+colon as John 17:6-19 has, never a full stop (Quaid, 2026-12-21), "Pt 2" inside the title, and one sentence about the sermon under it). Then it is posted by hand with --approve, which uploads the audio to the
 church's archive.org sermon collection and adds it to feed.xml and sermons.html in date order, in the one list
 from 2011 to today. The app reads feed.xml. After posting the file moves to "Sermon Recordings/Posted".
 
 What is waiting:  ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --list
 Post one:         ~/.lbc/sermons-venv/bin/python scripts/publish_sermons.py --approve "part of the file name" \
-                      --date 2026-09-13 --title "The Master's Design for His Possessions" --passage "Matthew 25.14-30" \\
+                      --date 2026-09-13 --title "The Master's Design for His Possessions" --passage "Matthew 25:14-30" \\
                       --desc "The one sentence that sits under the title."
                   (add --dry-run to see what it would do first)
 Log:              ~/Library/Logs/lbc-sermons.log
@@ -314,7 +314,8 @@ def approve(a: argparse.Namespace) -> int:
     except ValueError:
         print("--date is needed, as 2026-09-13")
         return 1
-    s = {"title": (a.title or "").strip(), "passage": (a.passage or "").strip(), "desc": (a.desc or "").strip()}
+    # the page and feed show a colon; only the audio file's name keeps the full stop (remote_name)
+    s = {"title": (a.title or "").strip(), "passage": re.sub(r"(?<=\d)\.(?=\d)", ":", (a.passage or "").strip()), "desc": (a.desc or "").strip()}
     if not label(s):
         print("--title or --passage is needed")
         return 1
@@ -354,7 +355,7 @@ def main() -> int:
     ap.add_argument("--approve", metavar="FILE", help="post this one: part of its file name")
     ap.add_argument("--date", help="the day it was preached, 2026-09-13")
     ap.add_argument("--title")
-    ap.add_argument("--passage", help='as the older sermons have it: "Matthew 25.14-30"')
+    ap.add_argument("--passage", help='with a colon: "Matthew 25:14-30"')
     ap.add_argument("--desc", help="the one sentence under the title, from the worship guide")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
