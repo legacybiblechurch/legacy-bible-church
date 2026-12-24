@@ -69,9 +69,13 @@ def git(repo: Path, *args: str) -> str:
 
 # ---------- which files are new ----------
 def sunday_of(name: str) -> dt.date | None:
-    """The date in a file name: 12:06:26, 12-06-2026, 2026-12-06 or 12.06.26. A date that is not a Sunday is refused."""
+    """The date in a file name: October 4, 2026, 12:06:26, 12-06-2026, 2026-12-06 or 12.06.26. A date that is not a Sunday is refused."""
+    months = "january february march april may june july august september october november december".split()
+    w = re.search(r"\b(" + "|".join(months) + r")\s+(\d{1,2}),?\s+(20\d\d)", name, re.I)
     m = re.search(r"(20\d\d)[-._ ](\d{1,2})[-._ ](\d{1,2})", name)
-    if m:
+    if w:
+        y, mo, d = int(w.group(3)), months.index(w.group(1).lower()) + 1, int(w.group(2))
+    elif m:
         y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
     else:
         m = re.search(r"(\d{1,2})[:/._-](\d{1,2})[:/._-](\d{2,4})", name)
@@ -94,11 +98,36 @@ def settled(p: Path) -> bool:
         return False
 
 
+def kind(p: Path) -> str:
+    """What an audio file is by its first bytes, for a file saved with no .mp3 or .m4a on its name."""
+    try:
+        with p.open("rb") as f:
+            head = f.read(12)
+    except OSError:
+        return ""
+    if head[:3] == b"ID3" or (len(head) > 1 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0):
+        return ".mp3"
+    if head[4:8] == b"ftyp":
+        return ".m4a"
+    return ""
+
+
+def name_ending(folder: Path) -> None:
+    """A sermon saved without an ending gets it, so it is seen. The words in the name stay as they are."""
+    for p in sorted(folder.iterdir()):
+        if p.is_file() and settled(p) and not p.name.startswith(".") and p.suffix.lower() not in AUDIO + (".txt",):
+            ext = kind(p)
+            if ext and not (folder / (p.name + ext)).exists():
+                p.rename(folder / (p.name + ext))
+                log(f"added {ext} to the name: {p.name}")
+
+
 def candidates(folder: Path = FOLDER) -> list[Path]:
     if not folder.is_dir():
         if folder == FOLDER:
             log(f"Drive folder not found: {folder}")
         return []
+    name_ending(folder)
     out = []
     for p in sorted(folder.iterdir()):
         n = p.name.lower()
