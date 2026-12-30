@@ -4,7 +4,7 @@
   const KB = [
     {
       keys: ['service', 'sunday', 'time', 'when', 'start', 'worship', 'meet', 'meeting', 'gather'],
-      answer: 'We meet every Sunday at <strong>10:30 AM</strong> in Redlands, California. Come as you are!'
+      answer: 'We meet every Sunday at <strong>10:30am</strong> in Redlands, California. Come as you are!'
     },
     {
       keys: ['location', 'address', 'where', 'directions', 'find', 'drive', 'map'],

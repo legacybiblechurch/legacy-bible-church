@@ -4,8 +4,50 @@
     {
       "name": "lbc-site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8712"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8712"
+      ],
       "port": 8712
+    },
+    {
+      "name": "worship",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8713",
+        "-d",
+        "../worship"
+      ],
+      "port": 8713
+    },
+    {
+      "name": "lbc-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../legacy-app/frontend",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "lbc-app-merge",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/private/tmp/claude-501/s/529696681850/scratchpad/app-merge/frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "3200",
+        "--strictPort"
+      ],
+      "port": 3200
     }
   ]
 }

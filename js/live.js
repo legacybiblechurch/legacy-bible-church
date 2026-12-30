@@ -44,7 +44,7 @@ window.LBCLive = {
   LIVE_END: "12:30",
 
   // ── Service time shown on the page ──────────────────────
-  SERVICE_TIME: "Sundays at 10:30 AM Pacific",
+  SERVICE_TIME: "Sundays at 10:30am Pacific",
 };
 
 /* ── Church clock helpers. Nothing below needs editing. ─────────
