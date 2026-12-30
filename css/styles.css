@@ -3066,6 +3066,23 @@ body:has(.mobile-menu.open) .nav {
   max-width: none;
 }
 
+.footer-bottom .footer-legal {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 12px;
+  white-space: nowrap;
+}
+
+.footer-bottom .footer-legal:hover {
+  color: var(--text-primary);
+}
+
+/* Privacy policy and delete account pages */
+.policy {
+  margin: 0 auto;
+}
+
 /* --- Page header (BEM) ----------------------------------------*/
 .page-header__title {
   font-size: clamp(2rem, 4vw, 3rem);
