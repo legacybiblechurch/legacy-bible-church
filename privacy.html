@@ -104,13 +104,15 @@
 
         <h2 class="prose-h">If you make an account</h2>
         <p>You can make an account with your email and a password or with Google. Clerk runs sign in for us. It keeps your email and your password and your name if you give it. Clerk may email you a code to check your email or to sign you in. If you sign in with Google then Clerk also receives the name and email and profile picture on that Google account. The app shows that picture as your account picture. You can upload your own photo or remove it in My profile and Clerk keeps the one you choose.</p>
-        <p>Our own records keep your name and your email and the account number Clerk gives you. If you serve on the church team they also keep your team role and which team areas you can open.</p>
-        <p>Your account keeps your sermon notes and where you stopped in each sermon. It keeps the blanks you filled in on Sunday guides and your Growing in Godliness answers and schedule. It keeps your reading plans and how far you have read and which lesson you opened last. That way they are on every device you sign in on.</p>
+        <p>When you sign in Clerk receives your device's internet address. From it Clerk records roughly where each sign in came from such as the city and country. This is used only to keep your account safe. The app never asks for your exact location.</p>
+        <p>Our own records keep your name and your email and the account number Clerk gives you. If you serve on the church team they also keep your team role and which team areas you can open. Giving is off for each person on the team unless a church admin turns it on.</p>
+        <p>Your account keeps your sermon notes and where you stopped in each sermon. It keeps the blanks you filled in on Sunday guides and your Growing in Godliness answers and schedule. It keeps your reading plans and how far you have read and which lesson you opened last. It keeps the answers you type in lessons and which lessons you finished. That way they are on every device you sign in on.</p>
 
         <h2 class="prose-h">Reminders and notifications</h2>
         <p>The app can remind you to read your Bible and remind you about Sunday. It can tell you when the church goes live and when the team replies to a message you sent. These are off until you turn them on.</p>
         <p>When you turn one on your phone gives the app a delivery address from its push service. That service is run by Google or Apple or your browser's maker and it carries the notice to your phone. We keep that address with the notices you chose and the days and times you picked and your time zone so a reminder comes at the right hour. We also keep the date you last finished the day's reading so we can skip that day's reminder. If you are signed in this is tied to your account.</p>
         <p>Turn every notice off in the app and the record is removed.</p>
+        <p>The app can also make a calendar file of your Growing in Godliness schedule. You choose whether to add it to your own calendar. The app never reads your calendar.</p>
 
         <h2 class="prose-h">Information you send us</h2>
         <p><strong>Where would you like to serve.</strong> We keep the areas you pick with your name and the phone number or email you give and any note. The church team sees it so they can reach out. You can change it or take your name off the list in the app at any time.</p>
@@ -120,17 +122,19 @@
 
         <h2 class="prose-h">Who can see your information</h2>
         <p>Only you can see your notes and answers and reading plans. The church team cannot see them.</p>
-        <p>The church team sees what you send through the forms above. Church admins can see the name and email of each account so they can add people to the team.</p>
+        <p>The church team sees what you send through the forms above. Church admins can see the name and email of each account so they can add people to the team. Only church admins and the people on the team they give Giving can see giving records.</p>
 
         <h2 class="prose-h">Giving</h2>
         <p>The app and this website never take a payment and never see your card or bank details. Giving happens in Church Center by Planning Center or through Zelle. Those services have their own privacy policies.</p>
-        <p>When you give cash or a check the church team records the gift in Planning Center so you get a giving statement. The app keeps no copy of your gifts. It may keep a short note the team adds to a gift such as which fund it was for.</p>
+        <p>When you give cash or a check or give another way outside Church Center the church team records the gift so you get a giving statement. A person on the team with Giving turned on enters it in the app. The gift is the giver's name and the amount and date and how it was given and the check number for a check and the fund. The app sends the gift straight to Planning Center and keeps no copy of it. It keeps only a short note the team adds to a gift and the first name of the person who added the note.</p>
+        <p>Church admins make giving statements in the app from Planning Center's records. A statement is made when it is asked for and is not stored by the app.</p>
 
         <h2 class="prose-h">Church team tools</h2>
         <p>People on the church team use the app to run Sunday. These tools keep a little information about people at church.</p>
         <p>Attendance keeps the names of people marked present at each service or event and a count of visitors. Names come from the church's Planning Center records or are typed in by the team.</p>
         <p>Find a person looks up contact details in the church's Planning Center records. The app does not save what it finds.</p>
-        <p>Sermon recordings the team uploads are kept on our servers until they are posted. A posted sermon goes to the Internet Archive and to this website. The name of the person who uploaded it is kept with it until they delete their account.</p>
+        <p>To set up Sunday the team can import the worship guide as a Word or PDF file and add pictures. The phone reads the guide. The Word copy and the pictures are posted to the church's worship display on GitHub so the screen at church can show them. That display is public so the team adds only what is meant for the service.</p>
+        <p>Sermon recordings the team uploads are kept on our servers until they are posted or deleted. Someone on the team may also upload a video of the service. The video is kept on the server only while the audio is taken out and is deleted as soon as that is done. The video is never posted. A posted sermon goes to the Internet Archive and to this website. The name of the person who uploaded it is kept with it until they delete their account.</p>
 
         <h2 class="prose-h">Bible passages and listening</h2>
         <p>Bible passages are the NASB 1995 from API.Bible. We keep the text on our own server so reading a passage sends API.Bible nothing about you.</p>
@@ -138,7 +142,7 @@
 
         <h2 class="prose-h">Services that help us</h2>
         <p>Render runs the app. MongoDB Atlas stores account data and the forms you send. Clerk handles sign in. These three receive your information from us only to run the app for us and must keep it safe.</p>
-        <p>Your phone's push service delivers the notices you turn on. Planning Center holds the church's own records and giving.</p>
+        <p>Your phone's push service delivers the notices you turn on. Planning Center holds the church's own records and giving. GitHub hosts the church's worship display where the team posts the worship guide and Sunday pictures.</p>
         <p>Sermon audio comes from the Internet Archive. Song videos come from YouTube. The app shows each video's picture from YouTube and plays the video in YouTube's privacy enhanced mode only when you tap it. Watch Live opens the livestream on YouTube. We send none of these services anything about you. Like any website they see your device's internet address when they send you something and their own privacy policies apply.</p>
         <p>Render keeps short server logs that include your device's internet address and the page asked for. We use them only to fix problems.</p>
 
@@ -147,16 +151,16 @@
         <p>Some pages show other services inside them. The contact form on the Visit page and the form on the Give page are Church Center by Planning Center. What you type there goes to Planning Center and not to this website. The Watch Live page and the Testimonies page play videos from YouTube which may set its own cookies. The Sermons page plays audio from the Internet Archive. The website's fonts load from Google Fonts. Each of these services sees your device's internet address and follows its own privacy policy.</p>
 
         <h2 class="prose-h">Cookies and tracking</h2>
-        <p>Clerk uses cookies in the app to keep you signed in. The app saves your own settings and guest work in your phone's storage. Neither the app nor the website uses advertising or tracking cookies. We do not follow you across other apps or websites.</p>
+        <p>Clerk uses cookies in the app to keep you signed in. The app saves your own settings and guest work in your phone's storage. Neither the app nor the website uses advertising or tracking cookies. We do not follow you across other apps or websites. The app uses your camera only if you choose to take a profile photo. It uses the camera and microphone only if someone on the team records a sermon video to upload. It never asks for your location or your contacts. It has no crash reporting tools.</p>
 
         <h2 class="prose-h">We never sell your information</h2>
         <p>We do not sell or rent your information or share it for advertising. We share it only with the services above so the app can work or when the law requires it.</p>
 
         <h2 class="prose-h">How long we keep it</h2>
-        <p>We keep your account and what it holds until you delete your account. We keep a form you send until you take it off or ask us to remove it. Reminder settings stay until you turn the reminders off or delete your account. Render's server logs are kept only for a short time. Records of gifts stay with the church because it needs them for giving statements.</p>
+        <p>We keep your account and what it holds until you delete your account. We keep a form you send until you take it off or ask us to remove it. Reminder settings stay until you turn the reminders off or delete your account. Render's server logs are kept only for a short time. A sermon video is deleted as soon as its audio is taken out. Records of gifts stay with the church in Planning Center because it needs them for giving statements.</p>
 
         <h2 class="prose-h">Deleting your account and your data</h2>
-        <p>In the app open Settings and tap Delete my account. Your account is deleted right away from Clerk and from our records. Your notes and blanks and Growing in Godliness answers and reading plans and sermon places go with it. So do your reminders and your messages to the church and your serving choices. So do any team invite sent to your email and any partner links you sent.</p>
+        <p>In the app open Settings and tap Delete my account. Your account is deleted right away from Clerk and from our records. Your notes and blanks and Growing in Godliness answers and lesson answers and reading plans and sermon places go with it. So do your reminders and your messages to the church and your serving choices. So do any team invite sent to your email and any partner links you sent.</p>
         <p>Survey answers you sent stay so the church can learn from them. Your name comes off them and they are no longer tied to you. Sermon recordings the team uploads belong to the church and stay with your name taken off.</p>
         <p>You can also email <a href="mailto:info@legacybiblechurch.com">info@legacybiblechurch.com</a> and ask us to delete your account or anything you sent as a guest. Deleting your account or taking your name off a form is how you take back your consent. <a href="delete-account.html">Step by step instructions are here.</a></p>
 
