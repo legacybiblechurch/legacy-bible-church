@@ -97,6 +97,11 @@
       text-align: center;
     }
     .lyrics-empty a { color: var(--accent-bright); }
+    .lyrics-ccli {
+      margin-top: 2rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
 
     /* phones and touch screens: every tap target at least 54px tall */
     @media (max-width: 600px), (pointer: coarse) {
@@ -174,6 +179,9 @@
         page-break-inside: avoid;
       }
       .lyrics-empty {
+        color: #666;
+      }
+      .lyrics-ccli {
         color: #666;
       }
 
@@ -324,6 +332,7 @@
     </div>
   </footer>
 
+  <script src="https://worship.legacybiblechurch.com/js/church.js"></script>
   <script src="https://worship.legacybiblechurch.com/js/songs-data.js"></script>
   <script src="js/main.js?v=5"></script>
   <script>
@@ -426,6 +435,16 @@
         div.appendChild(p);
         lyricsEl.appendChild(div);
       });
+
+      // STRICT RULE: the CCLI license line goes wherever songs appear.
+      // The numbers are written once in the worship site's js/church.js.
+      const ccli = (window.CHURCH && window.CHURCH.ccli) || { license: '23579942', streaming: '23579928' };
+      if (ccli.license) {
+        const c = document.createElement('p');
+        c.className = 'lyrics-ccli';
+        c.textContent = 'CCLI License #' + ccli.license + '  \u00b7  CCLI Streaming License #' + ccli.streaming;
+        lyricsEl.appendChild(c);
+      }
     })();
   </script>
 </body>
